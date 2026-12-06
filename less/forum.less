@@ -102,9 +102,13 @@ html:not(#x-lt) .LrTeaser .LrTeaser-button {
   text-decoration: none;
 }
 
+// The text colour, not the link colour: a theme's primary colour on a dark
+// page measured 2.7:1. Underlined so it still reads as a link.
 html:not(#x-lt) .LrTeaser .LrTeaser-signUp {
-  color: var(--link-color, var(--primary-color));
+  color: var(--text-color);
   font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 @media (max-width: 767px) {
