@@ -1,64 +1,48 @@
 import app from 'flarum/admin/app';
 import Component from 'flarum/common/Component';
-import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import Select from 'flarum/common/components/Select';
 import Group from 'flarum/common/models/Group';
 import type Stream from 'flarum/common/utils/Stream';
+import type Mithril from 'mithril';
 
 export interface GroupSelectAttrs {
   stream: Stream<string>;
-  label?: Mithril.Children;
-  help?: Mithril.Children;
+  label: Mithril.Children;
+  help: Mithril.Children;
 }
 
 /**
- * A group picker for the settings form.
+ * The premium-group picker (Karl's), built as it renders: groups aren't in
+ * the store yet when settings are registered. The admin payload preloads
+ * every group, so nothing is fetched.
  *
- * Groups are not in the store while extension initializers run, which is when
- * a plain `select` setting would fix its options — leaving only "No group".
- * Here the options are built at render time, and the list is fetched if it is
- * not there yet.
+ * 🚨 Options are keyed `g<id>`, not the bare id: JavaScript orders
+ * integer-like object keys first, which would push "No group yet" to the
+ * bottom of the list.
  */
 export default class GroupSelect extends Component<GroupSelectAttrs> {
-  protected groups: Group[] | null = null;
-
-  oninit(vnode: Mithril.Vnode<GroupSelectAttrs, this>) {
-    super.oninit(vnode);
-
-    const loaded = app.store.all<Group>('groups');
-
-    if (loaded.length) {
-      this.groups = loaded;
-      return;
-    }
-
-    app.store.find<Group[]>('groups', {}).then(() => {
-      this.groups = app.store.all<Group>('groups');
-      m.redraw();
-    });
-  }
-
   view() {
-    const stream = this.attrs.stream;
-    const options: Record<string, string> = {
-      '': app.translator.trans('linkrobins-lr-teaser.admin.settings.choose_group') as string,
-    };
+    const { stream, label, help } = this.attrs;
+    const options: Record<string, string> = { none: app.translator.trans('linkrobins-lr-teaser.admin.settings.choose_group', {}, true) };
 
-    (this.groups ?? [])
-      .filter((group) => [Group.GUEST_ID, Group.MEMBER_ID].indexOf(group.id()!) === -1)
+    app.store
+      .all<Group>('groups')
+      .filter((group) => group.id() !== Group.GUEST_ID && group.id() !== Group.MEMBER_ID)
       .forEach((group) => {
-        options[group.id()!] = group.namePlural();
+        options['g' + group.id()] = group.namePlural();
       });
+
+    const value = stream() ? 'g' + stream() : 'none';
 
     return (
       <div className="Form-group">
-        <label>{this.attrs.label}</label>
-        {this.attrs.help && <p className="helpText">{this.attrs.help}</p>}
-        {this.groups ? (
-          <Select options={options} value={stream()} onchange={(value: string) => stream(value)} />
-        ) : (
-          <LoadingIndicator display="inline" size="small" />
-        )}
+        <label>{label}</label>
+        <div className="helpText">{help}</div>
+        <Select
+          options={options}
+          value={value in options ? value : 'none'}
+          onchange={(key: string) => stream(key === 'none' ? '' : key.slice(1))}
+        />
       </div>
     );
   }

@@ -2,24 +2,28 @@
 
 namespace LinkRobins\Teaser\Api;
 
-use Flarum\Discussion\Discussion;
 use Flarum\Api\Context;
 use Flarum\Api\Schema;
-use LinkRobins\Teaser\Teaser;
+use Flarum\Discussion\Discussion;
+use LinkRobins\Teaser\Gate;
 
 /**
- * `lrTeaser` tells the forum UI that this discussion is premium for the
- * current reader, so it can close the post stream after the opening lines and
- * show the box. It is false for premium members, admins and bypass holders,
- * who see the discussion normally.
+ * `lrTeaser` tells the forum that this discussion is premium for the current
+ * reader, so it fades the opening lines into the box and offers no reply.
+ * False for premium members, admins and moderators (Karl's field).
  */
 class DiscussionFields
 {
+    public function __construct(private readonly Gate $gate)
+    {
+    }
+
+    /** @return list<Schema\Boolean> */
     public function __invoke(): array
     {
         return [
             Schema\Boolean::make('lrTeaser')
-                ->get(fn (Discussion $discussion, Context $context) => Teaser::restricted($context->getActor(), $discussion)),
+                ->get(fn (Discussion $discussion, Context $context) => $this->gate->restrictedDiscussion($context->getActor(), $discussion)),
         ];
     }
 }

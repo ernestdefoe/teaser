@@ -1,0 +1,60 @@
+import app from 'flarum/admin/app';
+import Extend from 'flarum/common/extenders';
+import type ExtensionPage from 'flarum/admin/components/ExtensionPage';
+import GroupSelect from './components/GroupSelect';
+
+const t = (key: string) => app.translator.trans(`linkrobins-lr-teaser.admin.settings.${key}`);
+const heading = (key: string, help?: string) => () => (
+  <div className="LrTeaserAdmin-section">
+    <h3>{t(key)}</h3>
+    {help ? <p className="helpText">{t(help)}</p> : null}
+  </div>
+);
+
+/*
+ * Core's settings form gives the save button and the fields; flarum/tags
+ * ships the tag picker. The defaults live in extend.php (Extend\Settings).
+ * ItemList priority: higher renders first.
+ */
+export default [
+  new Extend.Admin()
+    .permission(
+      () => ({
+        icon: 'fas fa-crown',
+        label: app.translator.trans('linkrobins-lr-teaser.admin.permissions.bypass_label'),
+        permission: 'lr-teaser.bypass',
+      }),
+      'reply',
+      90
+    )
+    .customSetting(heading('access_section', 'intro'), 100)
+    .customSetting(function () {
+      return 'flarum-tags' in app.data.extensions ? null : <p className="helpText">{t('no_tags')}</p>;
+    }, 96)
+    .setting(
+      () =>
+        'flarum-tags' in app.data.extensions
+          ? { type: 'flarum-tags.select-tags', setting: 'lr-teaser.premium_tags', label: t('premium_tags_label'), help: t('premium_tags_help') }
+          : null,
+      95
+    )
+    // Groups aren't in the store when settings are registered, so the picker builds its options as it renders.
+    .customSetting(function (this: ExtensionPage) {
+      return <GroupSelect stream={this.setting('lr-teaser.premium_group')} label={t('premium_group_label')} help={t('premium_group_help')} />;
+    }, 90)
+    .setting(() => ({ type: 'number', setting: 'lr-teaser.teaser_length', min: 50, max: 2000, label: t('teaser_length_label'), help: t('teaser_length_help') }), 85)
+    .customSetting(heading('content_section'), 80)
+    .setting(() => ({ type: 'text', setting: 'lr-teaser.heading', label: t('heading_label') }), 75)
+    .setting(() => ({ type: 'textarea', setting: 'lr-teaser.message', label: t('message_label') }), 70)
+    .setting(() => ({ type: 'textarea', setting: 'lr-teaser.bullets', label: t('bullets_label'), help: t('bullets_help') }), 65)
+    .customSetting(heading('guest_section', 'guest_help'), 60)
+    .setting(() => ({ type: 'text', setting: 'lr-teaser.guest_heading', label: t('section_heading_label') }), 58)
+    .setting(() => ({ type: 'textarea', setting: 'lr-teaser.guest_message', label: t('section_message_label') }), 56)
+    .setting(() => ({ type: 'text', setting: 'lr-teaser.guest_button_text', label: t('button_text_label') }), 54)
+    .setting(() => ({ type: 'text', setting: 'lr-teaser.guest_button_url', label: t('button_url_label'), help: t('button_url_help') }), 52)
+    .customSetting(heading('member_section', 'member_help'), 45)
+    .setting(() => ({ type: 'text', setting: 'lr-teaser.member_heading', label: t('section_heading_label') }), 43)
+    .setting(() => ({ type: 'textarea', setting: 'lr-teaser.member_message', label: t('section_message_label') }), 41)
+    .setting(() => ({ type: 'text', setting: 'lr-teaser.member_button_text', label: t('button_text_label') }), 39)
+    .setting(() => ({ type: 'text', setting: 'lr-teaser.member_button_url', label: t('button_url_label'), help: t('button_url_help') }), 37),
+];

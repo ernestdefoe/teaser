@@ -1,18 +1,33 @@
 const config = require('flarum-webpack-config');
 
-const base = config();
+const NS = 'linkrobins-lr-teaser';
 
-// Two deviations every Link Robins extension needs:
-// 1. `mithril` externalized to the global `m` — flarum-webpack-config does not
-//    do it, and a bundled second Mithril never repaints Flarum's root.
-// 2. No code-splitting — Flarum publishes only the named entry bundles, so any
-//    extra chunk 404s at runtime.
-module.exports = {
-  ...base,
-  externals: [...(Array.isArray(base.externals) ? base.externals : [base.externals]), { mithril: 'm' }],
-  optimization: {
-    ...(base.optimization || {}),
-    splitChunks: false,
-    runtimeChunk: false,
-  },
+/*
+ * Lazy chunks need ids no other extension can have: webpack's default 3-digit ids can collide with
+ * another extension's chunk, so the wrong file is fetched or the chunk counts as already loaded.
+ * Ids are prefixed with our extension id.
+ */
+class NamespacedChunkIds {
+  apply(compiler) {
+    compiler.hooks.compilation.tap('NamespacedChunkIds', (compilation) => {
+      compilation.hooks.chunkIds.tap('NamespacedChunkIds', (chunks) => {
+        for (const chunk of chunks) {
+          if (chunk.id === null) {
+            chunk.id = NS + ':' + (chunk.name || chunk.debugId);
+            chunk.ids = [chunk.id];
+          }
+        }
+      });
+    });
+  }
+}
+
+module.exports = (...args) => {
+  let base = config();
+  if (typeof base === 'function') base = base(...args);
+
+  base.optimization = { ...base.optimization, chunkIds: false };
+  base.plugins = [...(base.plugins || []), new NamespacedChunkIds()];
+
+  return base;
 };

@@ -2,7 +2,7 @@
 
 namespace LinkRobins\Teaser\Tests\Unit;
 
-use LinkRobins\Teaser\Teaser;
+use LinkRobins\Teaser\Excerpt;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -10,20 +10,20 @@ use PHPUnit\Framework\TestCase;
  * rendered post HTML and returns what a non-member may read. These cases pin
  * the parts that broke or would break silently.
  */
-class TeaserExcerptTest extends TestCase
+class ExcerptTest extends TestCase
 {
     public function testShortPostIsReturnedWhole(): void
     {
         $this->assertSame(
             '<p>Hello there.</p>',
-            Teaser::excerpt('<p>Hello there.</p>', 280)
+            Excerpt::html('<p>Hello there.</p>', 280)
         );
     }
 
     public function testLongPostIsCutAtAWordBoundary(): void
     {
         $text = str_repeat('word ', 100);
-        $out = Teaser::excerpt('<p>' . $text . '</p>', 40);
+        $out = Excerpt::html('<p>' . $text . '</p>', 40);
 
         $this->assertStringEndsWith('…</p>', $out);
         $this->assertLessThanOrEqual(40 + 1, mb_strlen(strip_tags($out)));
@@ -34,7 +34,7 @@ class TeaserExcerptTest extends TestCase
     public function testScriptBlocksAreRemovedNotExposed(): void
     {
         $html = '<p>Before</p><script>if (window.hljsLoader) { doSomething(); }</script><p>After</p>';
-        $out = strip_tags(Teaser::excerpt($html, 280));
+        $out = strip_tags(Excerpt::html($html, 280));
 
         $this->assertStringContainsString('Before', $out);
         $this->assertStringContainsString('After', $out);
@@ -45,14 +45,14 @@ class TeaserExcerptTest extends TestCase
     public function testBlockTagsKeepWordBreaksAndEntitiesDecode(): void
     {
         // The excerpt re-encodes for HTML, so decode before comparing.
-        $out = html_entity_decode(strip_tags(Teaser::excerpt('<p>one</p><p>two &amp; three</p>', 280)));
+        $out = html_entity_decode(strip_tags(Excerpt::html('<p>one</p><p>two &amp; three</p>', 280)));
 
         $this->assertSame('one two & three', $out);
     }
 
     public function testPunctuationDoesNotGetAFloatingSpace(): void
     {
-        $out = strip_tags(Teaser::excerpt('<p>Too large <strong>413</strong>.</p>', 280));
+        $out = strip_tags(Excerpt::html('<p>Too large <strong>413</strong>.</p>', 280));
 
         $this->assertStringNotContainsString(' .', $out);
         $this->assertStringContainsString('413.', $out);
@@ -60,7 +60,7 @@ class TeaserExcerptTest extends TestCase
 
     public function testOutputIsEscaped(): void
     {
-        $out = Teaser::excerpt('<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>', 280);
+        $out = Excerpt::html('<p>&lt;script&gt;alert(1)&lt;/script&gt;</p>', 280);
 
         $this->assertStringContainsString('&lt;script&gt;', $out);
         $this->assertStringNotContainsString('<script>', $out);
@@ -68,7 +68,7 @@ class TeaserExcerptTest extends TestCase
 
     public function testMarkupIsNotCarriedIntoTheTeaser(): void
     {
-        $out = Teaser::excerpt('<p><a href="https://example.com">link</a> and <img src="x.png"></p>', 280);
+        $out = Excerpt::html('<p><a href="https://example.com">link</a> and <img src="x.png"></p>', 280);
 
         $this->assertStringNotContainsString('<a ', $out);
         $this->assertStringNotContainsString('<img', $out);
