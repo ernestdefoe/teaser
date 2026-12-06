@@ -22,6 +22,8 @@
     },
     "require-dev": {
         "ernestdefoe/flarum-dev-kit": "^1.0",
+        "flarum/bbcode": "^2.0",
+        "flarum/markdown": "^2.0",
         "flarum/mentions": "^2.0",
         "flarum/phpstan": "^2.0",
         "flarum/realtime": "^2.0",
