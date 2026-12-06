@@ -6,6 +6,7 @@ use Flarum\Discussion\Discussion;
 use Flarum\Notification\Blueprint\BlueprintInterface;
 use Flarum\Post\Post;
 use Flarum\User\User;
+use Illuminate\Database\Eloquent\Collection;
 use LinkRobins\Teaser\Gate;
 
 /**
@@ -41,11 +42,16 @@ class WithholdNotifications
             }
         }
 
+        $this->gate->prime(array_column($items, 0));
+
+        // Only a premium discussion withholds anything: the common case asks nothing of the recipients.
+        $items = array_values(array_filter($items, fn (array $item) => $this->gate->isPremium($item[0])));
         if ($items === []) {
             return $recipients;
         }
 
-        $this->gate->prime(array_column($items, 0));
+        // Whether each recipient is premium needs their groups: one query for all of them.
+        (new Collection($recipients))->loadMissing('groups');
 
         return array_values(array_filter($recipients, function (User $user) use ($items) {
             foreach ($items as [$discussion, $author]) {

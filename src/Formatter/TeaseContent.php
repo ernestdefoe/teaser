@@ -68,6 +68,6 @@ class TeaseContent
     {
         $length = $this->settings->get('lr-teaser.teaser_length');
 
-        return max(50, min(2000, is_numeric($length) ? (int) $length : 280));
+        return max(50, min(2000, is_numeric($length) ? (int) $length : 0));
     }
 }

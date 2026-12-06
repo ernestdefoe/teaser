@@ -1,4 +1,3 @@
-import app from 'flarum/forum/app';
 import { extend, override } from 'flarum/common/extend';
 import CommentPost from 'flarum/forum/components/CommentPost';
 import DiscussionPage from 'flarum/forum/components/DiscussionPage';

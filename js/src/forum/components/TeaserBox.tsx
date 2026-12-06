@@ -42,28 +42,7 @@ export default class TeaserBox extends Component {
     const who = guest ? box.guest : box.member;
     const heading = who.heading || box.heading;
     const message = who.message || box.message;
-    const url = safeUrl(who.url);
-
-    let action: Mithril.Children = null;
-    if (who.text && url) {
-      action = (
-        <LinkButton className="Button Button--primary LrTeaser-button" href={url} external={/^https?:/i.test(who.url.trim())}>
-          {who.text}
-        </LinkButton>
-      );
-    } else if (guest && who.text) {
-      // No link set: log in where they are, then the page reloads as them.
-      action = [
-        <Button className="Button Button--primary LrTeaser-button" onclick={() => app.modal.show(() => import('flarum/forum/components/LogInModal'))}>
-          {who.text}
-        </Button>,
-        app.forum.attribute('allowSignUp') ? (
-          <Button className="Button Button--link LrTeaser-signUp" onclick={() => app.modal.show(() => import('flarum/forum/components/SignUpModal'))}>
-            {app.translator.trans('linkrobins-lr-teaser.forum.teaser.sign_up')}
-          </Button>
-        ) : null,
-      ];
-    }
+    const action = this.action(who, guest);
 
     return (
       <aside className="LrTeaser" aria-label={heading || undefined}>
@@ -85,5 +64,34 @@ export default class TeaserBox extends Component {
         {action ? <div className="LrTeaser-actions">{action}</div> : null}
       </aside>
     );
+  }
+
+  /** The button: the admin's link, or for a guest with no link, the log-in window and a sign-up link. */
+  action(who: Audience, guest: boolean): Mithril.Children {
+    const url = safeUrl(who.url);
+
+    if (who.text && url) {
+      return (
+        <LinkButton className="Button Button--primary LrTeaser-button" href={url} external={/^https?:/i.test(who.url.trim())}>
+          {who.text}
+        </LinkButton>
+      );
+    }
+
+    if (guest && who.text) {
+      // No link set: log in where they are, then the page reloads as them.
+      return [
+        <Button className="Button Button--primary LrTeaser-button" onclick={() => app.modal.show(() => import('flarum/forum/components/LogInModal'))}>
+          {who.text}
+        </Button>,
+        app.forum.attribute('allowSignUp') ? (
+          <Button className="Button Button--link LrTeaser-signUp" onclick={() => app.modal.show(() => import('flarum/forum/components/SignUpModal'))}>
+            {app.translator.trans('linkrobins-lr-teaser.forum.teaser.sign_up')}
+          </Button>
+        ) : null,
+      ];
+    }
+
+    return null;
   }
 }

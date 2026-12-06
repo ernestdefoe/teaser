@@ -109,11 +109,8 @@ class Gate
     /** Whether this reader sees only the outside of this discussion. */
     public function restricted(User $actor, int $discussionId): bool
     {
-        if (! $this->active() || $discussionId <= 0 || $this->canSee($actor)) {
-            return false;
-        }
-
-        return $this->isPremium($discussionId);
+        // Premium first: it is free once primed, while canSee() may load the reader's groups.
+        return $this->active() && $discussionId > 0 && $this->isPremium($discussionId) && ! $this->canSee($actor);
     }
 
     /** restricted() for a discussion model, using its tags when a list already loaded them. */
