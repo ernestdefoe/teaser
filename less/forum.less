@@ -92,13 +92,11 @@
   }
 }
 
-// Themes recolour links and buttons in posts: keep the box's own.
-html:not(#x-lt) .LrTeaser a.LrTeaser-button,
-html:not(#x-lt) .LrTeaser .LrTeaser-button {
+// The button keeps the theme's own primary-button colours (measured readable in
+// default, Bespoke and Warren, light and dark); only its size is ours.
+.LrTeaser .LrTeaser-button {
   max-width: 100%;
   white-space: normal;
-  color: var(--button-primary-color, #fff);
-  background: var(--button-primary-bg, var(--primary-color));
   text-decoration: none;
 }
 
