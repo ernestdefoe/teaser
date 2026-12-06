@@ -50,8 +50,8 @@
                 "backgroundColor": "#2f9e6f"
             },
             "optional-dependencies": [
-                "flarum-tags",
-                "flarum-realtime"
+                "flarum/tags",
+                "flarum/realtime"
             ]
         }
     },

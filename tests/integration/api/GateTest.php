@@ -162,7 +162,7 @@ class GateTest extends TeaserTestCase
         $box = $this->json($this->api('GET', '', null))['data']['attributes']['lrTeaser'];
 
         $this->assertSame(['Every reply', 'Weekly picks'], $box['bullets']);
-        $this->assertSame('Log in or sign up', $box['guest']['text']);
+        $this->assertSame('Log in', $box['guest']['text']);
         $this->assertArrayHasKey('member', $box);
     }
 

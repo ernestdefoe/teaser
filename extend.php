@@ -63,7 +63,7 @@ return [
         ->default('lr-teaser.bullets', '')
         ->default('lr-teaser.guest_heading', '')
         ->default('lr-teaser.guest_message', '')
-        ->default('lr-teaser.guest_button_text', 'Log in or sign up')
+        ->default('lr-teaser.guest_button_text', 'Log in')
         ->default('lr-teaser.guest_button_url', '')
         ->default('lr-teaser.member_heading', '')
         ->default('lr-teaser.member_message', '')
