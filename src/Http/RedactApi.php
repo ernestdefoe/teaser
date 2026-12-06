@@ -33,7 +33,7 @@ class RedactApi implements MiddlewareInterface
 {
     private const DISCUSSION_TEXT = ['title', 'slug', 'createdAt', 'lastPostedAt', 'hiddenAt', 'lastReadAt', 'subscription'];
 
-    private const POST_TEXT = ['contentType', 'contentHtml', 'createdAt', 'editedAt', 'hiddenAt'];
+    private const POST_TEXT = ['contentType', 'createdAt', 'editedAt', 'hiddenAt'];
 
     private const TIMESTAMP = '/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?([+-]\d\d:\d\d|Z)$/';
 
@@ -49,12 +49,16 @@ class RedactApi implements MiddlewareInterface
         $this->gate->flush();
 
         $filter = $request->getQueryParams()['filter'] ?? null;
-        $this->gate->searching = is_array($filter) && is_string($filter['q'] ?? null) && trim($filter['q']) !== '';
+        $searching = is_array($filter) && is_string($filter['q'] ?? null) && trim($filter['q']) !== '';
+
+        // A nested internal API call keeps an outer search's flag on.
+        $outer = $this->gate->searching;
+        $this->gate->searching = $outer || $searching;
 
         try {
             $response = $handler->handle($request);
         } finally {
-            $this->gate->searching = false;
+            $this->gate->searching = $outer;
         }
 
         $actor = RequestUtil::getActor($request);
@@ -115,7 +119,7 @@ class RedactApi implements MiddlewareInterface
      * discussion's tags in one more.
      *
      * @param array<string, array<mixed>> $groups
-     * @return array<int, array{0: int, 1: int|null}> post id => [discussion id, author id]
+     * @return array<int, array{0: int, 1: int|null, 2: int}> post id => [discussion id, author id, number]
      */
     private function postsOf(array $groups): array
     {
@@ -136,12 +140,12 @@ class RedactApi implements MiddlewareInterface
 
         $posts = [];
         if ($postIds !== []) {
-            foreach ($this->db->table('posts')->whereIn('id', array_values(array_unique($postIds)))->get(['id', 'discussion_id', 'user_id']) as $row) {
+            foreach ($this->db->table('posts')->whereIn('id', array_values(array_unique($postIds)))->get(['id', 'discussion_id', 'user_id', 'number']) as $row) {
                 $id = $row->id ?? null;
                 $discussion = $row->discussion_id ?? null;
                 $author = $row->user_id ?? null;
                 if (is_numeric($id) && is_numeric($discussion)) {
-                    $posts[(int) $id] = [(int) $discussion, is_numeric($author) ? (int) $author : null];
+                    $posts[(int) $id] = [(int) $discussion, is_numeric($author) ? (int) $author : null, is_numeric($row->number ?? null) ? (int) $row->number : 0];
                     $discussionIds[] = (int) $discussion;
                 }
             }
@@ -153,7 +157,7 @@ class RedactApi implements MiddlewareInterface
     }
 
     /**
-     * @param array<int, array{0: int, 1: int|null}> $posts
+     * @param array<int, array{0: int, 1: int|null, 2: int}> $posts
      */
     private function redactResource(mixed $resource, array $posts, User $actor): mixed
     {
@@ -167,7 +171,8 @@ class RedactApi implements MiddlewareInterface
         if ($type === 'discussions' && $this->gate->restricted($actor, $id)) {
             $resource['attributes'] = $this->keep($resource['attributes'], self::DISCUSSION_TEXT);
         } elseif ($type === 'posts' && isset($posts[$id]) && $this->gate->withholds($actor, $posts[$id][0], $posts[$id][1])) {
-            $resource['attributes'] = $this->keep($resource['attributes'], self::POST_TEXT);
+            // Only the first post's (already teased) HTML: a reply's never leaves, whatever rendered it.
+            $resource['attributes'] = $this->keep($resource['attributes'], $posts[$id][2] === 1 ? [...self::POST_TEXT, 'contentHtml'] : self::POST_TEXT);
         }
 
         return $resource;

@@ -23,7 +23,7 @@ class TrackQueueJobs
     public function subscribe(Dispatcher $events): void
     {
         $events->listen(JobProcessing::class, function (JobProcessing $event): void {
-            $this->gate->flush();
+            $this->gate->flush(true);
             $this->gate->mailing = $event->job->resolveName() === SendEmailNotificationJob::class;
         });
         $events->listen([JobProcessed::class, JobExceptionOccurred::class], function (): void {

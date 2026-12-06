@@ -55,15 +55,21 @@ class ScrubDocument
      */
     private function withoutDescriptions(array $tags): array
     {
-        return array_values(array_filter($tags, function (mixed $tag): bool {
-            $html = is_scalar($tag) || $tag instanceof \Stringable ? (string) $tag : '';
-
-            if (preg_match('/application\/ld\+json/i', $html) === 1) {
-                return false;
+        // Tag by tag inside each entry: one entry may carry several tags (og:title, then og:description).
+        $scrubbed = array_map(function (mixed $tag): mixed {
+            if (! is_string($tag) && ! $tag instanceof \Stringable) {
+                return $tag;
             }
+            $html = (string) preg_replace('#<script\b[^>]*application/ld\+json[^>]*>.*?</script>#is', '', (string) $tag);
 
-            return preg_match('/\b(?:property|name|itemprop)\s*=\s*["\']([^"\']+)["\']/i', $html, $m) !== 1 || ! $this->describes($m[1]);
-        }));
+            return trim((string) preg_replace_callback(
+                '#<meta\b[^>]*>#i',
+                fn (array $m) => preg_match('/\b(?:property|name|itemprop)\s*=\s*["\']([^"\']+)["\']/i', $m[0], $n) === 1 && $this->describes($n[1]) ? '' : $m[0],
+                $html
+            ));
+        }, $tags);
+
+        return array_values(array_filter($scrubbed, fn (mixed $tag) => $tag !== ''));
     }
 
     /** A name the head may describe the discussion's text under. */

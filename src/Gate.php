@@ -52,6 +52,15 @@ class Gate
     /** @var array<int, bool> user id => sees premium content */
     private array $sees = [];
 
+    /**
+     * 🚨 Core's settings repository loads once per process: a queue worker
+     * would keep the premium tags and group it started with. Inside a job the
+     * two settings are read from the database instead (see flush()).
+     *
+     * @var array<mixed>|null
+     */
+    private ?array $fresh = null;
+
     public function __construct(
         private readonly SettingsRepositoryInterface $settings,
         private readonly ConnectionInterface $db,
@@ -71,7 +80,7 @@ class Gate
             return $this->tags;
         }
 
-        $raw = $this->settings->get('lr-teaser.premium_tags');
+        $raw = $this->setting('lr-teaser.premium_tags');
         $ids = is_string($raw) ? json_decode($raw, true) : null;
 
         return $this->tags = is_array($ids)
@@ -81,7 +90,7 @@ class Gate
 
     public function premiumGroupId(): int
     {
-        $id = $this->settings->get('lr-teaser.premium_group');
+        $id = $this->setting('lr-teaser.premium_group');
 
         return is_numeric($id) ? (int) $id : 0;
     }
@@ -198,12 +207,23 @@ class Gate
         return $this->tagsOf[$discussionId] ?? [];
     }
 
-    /** Drop the memo (a queue worker, between jobs; settings may have changed). */
-    public function flush(): void
+    /**
+     * Drop the memo: each API request, and each queue job (with $fromDatabase,
+     * since settings may have changed while the worker ran). The search flag
+     * is left alone: it belongs to the request that set it.
+     */
+    public function flush(bool $fromDatabase = false): void
     {
         $this->tags = null;
         $this->tagsOf = [];
         $this->sees = [];
-        $this->searching = false;
+        $this->fresh = $fromDatabase
+            ? $this->db->table('settings')->whereIn('key', ['lr-teaser.premium_tags', 'lr-teaser.premium_group'])->pluck('value', 'key')->all()
+            : null;
+    }
+
+    private function setting(string $key): mixed
+    {
+        return $this->fresh !== null ? ($this->fresh[$key] ?? $this->settings->get($key)) : $this->settings->get($key);
     }
 }

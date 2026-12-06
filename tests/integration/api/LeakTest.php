@@ -38,6 +38,8 @@ class LeakTest extends TeaserTestCase
                 $document->head[] = '<meta property="og:description" content="'.e($content).'">';
                 $document->head[] = '<meta name="twitter:description" content="'.e($content).'">';
                 $document->head[] = '<meta property="og:title" content="Premium discussion title">';
+                // One entry carrying two tags: the allowed title, then the post.
+                $document->head[] = '<meta property="og:title" content="Again"><meta property="og:description" content="'.e($content).'">';
                 $document->head[] = '<script type="application/ld+json">{"articleBody": "'.e($content).'"}</script>';
             })
         );
@@ -141,5 +143,29 @@ class LeakTest extends TeaserTestCase
         // Inside core's email job (recipients already filtered): the post.
         $gate->mailing = true;
         $this->assertStringContainsString(self::REPLY, $post->formatContent());
+    }
+
+    #[Test]
+    public function another_extension_force_allowing_replies_cannot_reopen_them(): void
+    {
+        $this->extend((new Extend\Policy())->modelPolicy(Discussion::class, ForceAllowReplies::class));
+
+        $response = $this->api('POST', '/posts', self::MEMBER, [
+            'type' => 'posts',
+            'attributes' => ['content' => 'Sneaking a reply in.'],
+            'relationships' => ['discussion' => ['data' => ['type' => 'discussions', 'id' => '1']]],
+        ]);
+        $this->assertSame(403, $response->getStatusCode());
+    }
+
+    #[Test]
+    public function a_replys_html_never_leaves_even_from_another_renderer(): void
+    {
+        // An extension that renders replies itself, bypassing the formatter.
+        $this->extend((new Extend\ApiResource(PostResource::class))->field('contentHtml', fn (Schema\Str $field) => $field->get(fn (Post $post) => (string) $post->content)));
+        $this->database()->table('discussion_user')->insert(['discussion_id' => 1, 'user_id' => self::MEMBER, 'last_read_post_number' => 1]);
+
+        $body = (string) $this->api('GET', '/discussions', self::MEMBER, null, ['include' => 'lastPost'])->getBody();
+        $this->assertStringNotContainsString(self::REPLY, $body);
     }
 }
