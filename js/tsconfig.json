@@ -1,0 +1,9 @@
+{
+  "extends": "flarum-tsconfig",
+  "include": ["src/**/*"],
+  "compilerOptions": {
+    "jsx": "preserve",
+    "jsxFactory": "m",
+    "resolveJsonModule": true
+  }
+}

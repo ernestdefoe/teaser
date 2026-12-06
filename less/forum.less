@@ -1,0 +1,88 @@
+// The card that closes a premium discussion, and the cut that makes room for it.
+//
+// The stream is rebuilt by js/src/forum/index.tsx: for a restricted reader it
+// keeps the first post and appends this card, so there is nothing to hide
+// below it. The reply bodies are already empty in the API payload (see
+// ContentTeaser), so this is presentation only.
+
+.LrTeaser {
+  margin: 18px 0 28px;
+
+  &-inner {
+    padding: 22px 24px;
+    border-radius: 12px;
+    background: var(--control-bg);
+    border: 1px solid var(--control-bg-dark, rgba(0, 0, 0, 0.08));
+    text-align: center;
+  }
+
+  &-heading {
+    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  &-message {
+    margin: 0 auto 14px;
+    max-width: 34em;
+    color: var(--text-color);
+  }
+
+  &-bullets {
+    display: block;
+    width: fit-content;
+    margin: 0 auto 18px;
+    padding: 0;
+    text-align: left;
+    list-style: none;
+
+    li {
+      position: relative;
+      margin: 5px 0;
+      padding-left: 1.5em;
+    }
+
+    li::before {
+      content: "✓";
+      position: absolute;
+      left: 0;
+      color: var(--primary-color);
+      font-weight: 700;
+    }
+  }
+
+  &-button {
+    margin-top: 2px;
+  }
+}
+
+// The opening lines fade out as they reach the card.
+//
+// Two details make the fade visible rather than a faint gray last line:
+//  - core gives every paragraph a bottom margin, and the teaser is one
+//    paragraph. Left in, the mask reaches transparent in that empty margin,
+//    below the text, so the last line only loses a little contrast. Remove it
+//    so the gradient ends on the text itself.
+//  - five line-heights (8.5em at core's 1.7 line-height) keeps the cut on a
+//    line boundary instead of slicing the fifth line in half.
+.PostStream-item:has(+ .LrTeaser) .Post-body {
+  max-height: 8.5em;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 45%, transparent 100%);
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+// The scrollbar describes replies the reader cannot reach.
+.DiscussionPage:has(.LrTeaser) .PostStreamScrubber {
+  display: none;
+}
+
+// flarum-mentions adds a "Reply" action to every post; it opens a composer
+// this reader cannot submit.
+.DiscussionPage:has(.LrTeaser) .Post-actions .item-reply {
+  display: none;
+}

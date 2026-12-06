@@ -1,0 +1,60 @@
+{
+    "name": "linkrobins/lr-teaser",
+    "description": "Premium discussions show non-premium users the opening lines of the first post and an editable upsell box instead of the body and replies.",
+    "type": "flarum-extension",
+    "license": "MIT",
+    "keywords": [
+        "flarum",
+        "teaser",
+        "premium",
+        "paywall",
+        "membership"
+    ],
+    "authors": [
+        {
+            "name": "Link Robins",
+            "email": "karl@linkrobins.com"
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "flarum/core": "^2.0"
+    },
+    "require-dev": {
+        "flarum/phpstan": "^2.0",
+        "flarum/testing": "^2.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "LinkRobins\\Teaser\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "LinkRobins\\Teaser\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "flarum-extension": {
+            "title": "Link Robins Teaser",
+            "category": "feature",
+            "icon": {
+                "name": "fas fa-scissors",
+                "color": "#ffffff",
+                "backgroundColor": "#2f9e6f"
+            },
+            "optional-dependencies": [
+                "flarum-tags"
+            ]
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse:phpstan": "phpstan analyse",
+        "test:unit": "phpunit --testsuite unit",
+        "test:integration": "phpunit --testsuite integration"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
