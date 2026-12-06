@@ -71,16 +71,19 @@ class Gate
             return $this->tags;
         }
 
-        $ids = json_decode((string) $this->settings->get('lr-teaser.premium_tags'), true);
+        $raw = $this->settings->get('lr-teaser.premium_tags');
+        $ids = is_string($raw) ? json_decode($raw, true) : null;
 
         return $this->tags = is_array($ids)
-            ? array_values(array_unique(array_filter(array_map('intval', $ids), fn (int $id) => $id > 0)))
+            ? array_values(array_unique(array_filter(array_map(fn ($id) => is_numeric($id) ? (int) $id : 0, $ids), fn (int $id) => $id > 0)))
             : [];
     }
 
     public function premiumGroupId(): int
     {
-        return (int) $this->settings->get('lr-teaser.premium_group');
+        $id = $this->settings->get('lr-teaser.premium_group');
+
+        return is_numeric($id) ? (int) $id : 0;
     }
 
     /** Admins, the premium group, and anyone granted the bypass permission. */
@@ -117,7 +120,14 @@ class Gate
     public function restrictedDiscussion(User $actor, Discussion $discussion): bool
     {
         if ($this->active() && $discussion->relationLoaded('tags')) {
-            $this->tagsOf[(int) $discussion->id] ??= $discussion->getRelation('tags')->pluck('id')->map(fn ($v) => (int) $v)->values()->all();
+            $ids = [];
+            $tags = $discussion->getRelation('tags');
+            foreach (is_iterable($tags) ? $tags : [] as $tag) {
+                if ($tag instanceof \Flarum\Database\AbstractModel && is_numeric($tag->getKey())) {
+                    $ids[] = (int) $tag->getKey();
+                }
+            }
+            $this->tagsOf[(int) $discussion->id] ??= $ids;
         }
 
         return $this->restricted($actor, (int) $discussion->id);
@@ -146,7 +156,7 @@ class Gate
      * The tags of a whole page of discussions (or posts) in one query, before
      * it is serialised: every per-row check after that is free.
      *
-     * @param iterable<\Flarum\Database\AbstractModel|int> $models models, or bare discussion ids
+     * @param iterable<mixed> $models models, or bare discussion ids
      * @param string $key the attribute holding the discussion id
      */
     public function prime(iterable $models, string $key = 'id'): void
@@ -157,21 +167,27 @@ class Gate
 
         $missing = [];
         foreach ($models as $model) {
-            $id = is_int($model) ? $model : (int) $model->getAttribute($key);
+            $raw = $model instanceof \Flarum\Database\AbstractModel ? $model->getAttribute($key) : $model;
+            $id = is_numeric($raw) ? (int) $raw : 0;
             if ($id > 0 && ! isset($this->tagsOf[$id])) {
                 $missing[$id] = $id;
             }
         }
 
-        if (! $missing) {
+        if ($missing === []) {
             return;
         }
 
         foreach ($missing as $id) {
             $this->tagsOf[$id] = [];
         }
-        foreach ($this->db->table('discussion_tag')->whereIn('discussion_id', array_values($missing))->get(['discussion_id', 'tag_id']) as $row) {
-            $this->tagsOf[(int) $row->discussion_id][] = (int) $row->tag_id;
+        $rows = $this->db->table('discussion_tag')->whereIn('discussion_id', array_values($missing))->get(['discussion_id', 'tag_id']);
+        foreach ($rows as $row) {
+            $discussion = $row->discussion_id ?? null;
+            $tag = $row->tag_id ?? null;
+            if (is_numeric($discussion) && is_numeric($tag)) {
+                $this->tagsOf[(int) $discussion][] = (int) $tag;
+            }
         }
     }
 

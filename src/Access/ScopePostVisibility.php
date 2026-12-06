@@ -4,6 +4,7 @@ namespace LinkRobins\Teaser\Access;
 
 use Flarum\User\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use LinkRobins\Teaser\Gate;
 
 /**
@@ -32,7 +33,7 @@ class ScopePostVisibility
         $searching = $this->gate->searching;
 
         $query->where(function (Builder $q) use ($actor, $tags, $searching) {
-            $q->whereNotIn('posts.discussion_id', fn ($sub) => $sub->select('discussion_id')->from('discussion_tag')->whereIn('tag_id', $tags));
+            $q->whereNotIn('posts.discussion_id', fn (QueryBuilder $sub) => $sub->select('discussion_id')->from('discussion_tag')->whereIn('tag_id', $tags));
 
             if (! $searching) {
                 $q->orWhere('posts.number', 1);

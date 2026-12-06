@@ -13,10 +13,10 @@ use Psr\Http\Message\ServerRequestInterface;
  * it gets exactly what a guest gets). Runs after every other extension wrote
  * into the page.
  *
- * The API already withheld the title's discussion text, the preloaded data
- * and the no-JS content. SEO and link-preview extensions (fof/seo, og-image)
- * read the database directly and describe the whole post, or a reply or best
- * answer, in the page head. So by allow-list: every description, Open Graph,
+ * The API already withheld the text from the preloaded data and the no-JS
+ * content. SEO and link-preview extensions (fof/seo, og-image) read the
+ * database directly and describe the whole post, a reply or a best answer in
+ * the page head. So by allow-list: every description, keywords, Open Graph,
  * Twitter, article and JSON-LD tag goes, except the title, URL, type and site
  * name; the description becomes the same opening lines the page shows.
  */
@@ -30,24 +30,17 @@ class ScrubDocument
 
     public function __invoke(Document $document, ServerRequestInterface $request): void
     {
-        if ($request->getAttribute('routeName') !== 'discussion') {
+        $route = $request->getAttribute('routeParameters');
+        $id = is_array($route) && is_string($route['id'] ?? null) ? (int) $route['id'] : 0;
+
+        if ($request->getAttribute('routeName') !== 'discussion' || ! $this->gate->restricted(RequestUtil::getActor($request), $id)) {
             return;
         }
 
-        $id = (int) ($request->getAttribute('routeParameters')['id'] ?? 0);
-
-        if (! $this->gate->restricted(RequestUtil::getActor($request), $id)) {
-            return;
-        }
-
-        $tagged = fn (string $tag): bool => (bool) preg_match('/application\/ld\+json/i', $tag)
-            || (preg_match('/\b(?:property|name|itemprop)\s*=\s*["\']([^"\']+)["\']/i', $tag, $m)
-                && $this->describes($m[1]));
-
-        $document->meta = array_filter($document->meta, fn ($key) => ! $this->describes((string) $key), ARRAY_FILTER_USE_KEY);
-        $document->head = array_values(array_filter($document->head, fn ($tag) => ! $tagged((string) $tag)));
-        $document->preHead = array_values(array_filter($document->preHead, fn ($tag) => ! $tagged((string) $tag)));
-        $document->foot = array_values(array_filter($document->foot, fn ($tag) => ! $tagged((string) $tag)));
+        $document->meta = array_filter($document->meta, fn (int|string $key) => ! $this->describes((string) $key), ARRAY_FILTER_USE_KEY);
+        $document->head = $this->withoutDescriptions($document->head);
+        $document->preHead = $this->withoutDescriptions($document->preHead);
+        $document->foot = $this->withoutDescriptions($document->foot);
 
         $description = $this->openingLines($document);
         if ($description !== '') {
@@ -56,23 +49,43 @@ class ScrubDocument
         }
     }
 
+    /**
+     * @param array<mixed> $tags
+     * @return array<mixed>
+     */
+    private function withoutDescriptions(array $tags): array
+    {
+        return array_values(array_filter($tags, function (mixed $tag): bool {
+            $html = is_scalar($tag) || $tag instanceof \Stringable ? (string) $tag : '';
+
+            if (preg_match('/application\/ld\+json/i', $html) === 1) {
+                return false;
+            }
+
+            return preg_match('/\b(?:property|name|itemprop)\s*=\s*["\']([^"\']+)["\']/i', $html, $m) !== 1 || ! $this->describes($m[1]);
+        }));
+    }
+
     /** A name the head may describe the discussion's text under. */
     private function describes(string $name): bool
     {
         $name = strtolower(trim($name));
 
         return ! in_array($name, self::KEEP, true)
-            && (bool) preg_match('/^(description|keywords|abstract|summary|og:|twitter:|article:|articlebody|text)/', $name);
+            && preg_match('/^(description|keywords|abstract|summary|og:|twitter:|article:|articlebody|text)/', $name) === 1;
     }
 
     /** The first post's opening lines, as the preloaded (already teased) data carries them. */
     private function openingLines(Document $document): string
     {
-        $api = $document->payload['apiDocument'] ?? null;
+        $api = json_decode((string) json_encode($document->payload['apiDocument'] ?? null), true);
+        $included = is_array($api) && is_array($api['included'] ?? null) ? $api['included'] : [];
 
-        foreach ((array) (is_object($api) ? ($api->included ?? []) : []) as $resource) {
-            if (($resource->type ?? null) === 'posts' && (int) ($resource->attributes->number ?? 0) === 1) {
-                return Excerpt::text((string) ($resource->attributes->contentHtml ?? ''), 160);
+        foreach ($included as $resource) {
+            $attributes = is_array($resource) ? ($resource['attributes'] ?? null) : null;
+            if (is_array($resource) && ($resource['type'] ?? null) === 'posts' && is_array($attributes)
+                && ($attributes['number'] ?? null) === 1 && is_string($attributes['contentHtml'] ?? null)) {
+                return Excerpt::text($attributes['contentHtml'], 160);
             }
         }
 

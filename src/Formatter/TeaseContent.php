@@ -33,7 +33,14 @@ class TeaseContent
 
     public function __invoke(mixed $renderer, mixed $context, string $xml, ?ServerRequestInterface $request): string
     {
-        if (! $context instanceof CommentPost || ! $context->discussion_id || ! $this->gate->active()) {
+        if (! $context instanceof CommentPost || ! $this->gate->active()) {
+            return $xml;
+        }
+
+        $discussionId = (int) $context->discussion_id;
+        $authorId = $context->getAttribute('user_id');
+
+        if ($discussionId <= 0) {
             return $xml;
         }
 
@@ -41,13 +48,13 @@ class TeaseContent
             return $xml;
         }
 
-        $actor = $request ? RequestUtil::getActor($request) : new Guest();
+        $actor = $request !== null ? RequestUtil::getActor($request) : new Guest();
 
-        if (! $this->gate->withholds($actor, (int) $context->discussion_id, $context->user_id ? (int) $context->user_id : null)) {
+        if (! $this->gate->withholds($actor, $discussionId, is_numeric($authorId) ? (int) $authorId : null)) {
             return $xml;
         }
 
-        if ((int) $context->number !== 1 || ! $renderer instanceof \s9e\TextFormatter\Renderer) {
+        if (! is_numeric($context->number) || (int) $context->number !== 1 || ! $renderer instanceof \s9e\TextFormatter\Renderer) {
             return '<t></t>';
         }
 
@@ -59,6 +66,8 @@ class TeaseContent
     /** Characters of the first post a restricted reader sees (clamped 50–2000). */
     public function length(): int
     {
-        return max(50, min(2000, (int) $this->settings->get('lr-teaser.teaser_length')));
+        $length = $this->settings->get('lr-teaser.teaser_length');
+
+        return max(50, min(2000, is_numeric($length) ? (int) $length : 280));
     }
 }

@@ -33,7 +33,7 @@ class RealtimePublicPayload extends Generator
     {
         $payload = ($this->inner)($subject, $recipient, $includes);
 
-        if ($recipient !== null || ! $payload || ! $this->gate->active()) {
+        if ($recipient !== null || $payload === null || ! $this->gate->active()) {
             return $payload;
         }
 
@@ -55,7 +55,7 @@ class RealtimePublicPayload extends Generator
             return $resource;
         };
 
-        if (isset($payload['data']['type'])) {
+        if (is_array($payload['data'] ?? null) && isset($payload['data']['type'])) {
             $payload['data'] = $strip($payload['data']);
         }
         if (is_array($payload['included'] ?? null)) {

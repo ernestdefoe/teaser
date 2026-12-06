@@ -31,7 +31,8 @@ use LinkRobins\Teaser\Provider;
 // A page of discussions or posts: their tags in one query, before serialising.
 $prime = fn (string $key) => fn (Endpoint\Index $endpoint) => $endpoint->beforeSerialization(
     function (Context $context, array $results) use ($key): array {
-        resolve(Gate::class)->prime($results['models'] ?? [], $key);
+        $models = $results['models'] ?? [];
+        resolve(Gate::class)->prime(is_iterable($models) ? $models : [], $key);
 
         return $results;
     }

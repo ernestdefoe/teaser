@@ -38,11 +38,7 @@ export default class GroupSelect extends Component<GroupSelectAttrs> {
       <div className="Form-group">
         <label>{label}</label>
         <div className="helpText">{help}</div>
-        <Select
-          options={options}
-          value={value in options ? value : 'none'}
-          onchange={(key: string) => stream(key === 'none' ? '' : key.slice(1))}
-        />
+        <Select options={options} value={value in options ? value : 'none'} onchange={(key: string) => stream(key === 'none' ? '' : key.slice(1))} />
       </div>
     );
   }

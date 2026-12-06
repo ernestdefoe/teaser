@@ -22,7 +22,7 @@ use Psr\Http\Server\RequestHandlerInterface;
  * reply, a summary) that read the database directly. For a premium
  * discussion this reader may not open, and for its posts, only these leave:
  *  - attributes whose value is true/false, a number or null (no text fits);
- *  - the text attributes listed below, and dates;
+ *  - the text attributes listed below, and timestamps;
  * everything else is dropped. Relationships and ids stay, so the forum still
  * links things up.
  *
@@ -34,6 +34,8 @@ class RedactApi implements MiddlewareInterface
     private const DISCUSSION_TEXT = ['title', 'slug', 'createdAt', 'lastPostedAt', 'hiddenAt', 'lastReadAt', 'subscription'];
 
     private const POST_TEXT = ['contentType', 'contentHtml', 'createdAt', 'editedAt', 'hiddenAt'];
+
+    private const TIMESTAMP = '/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?([+-]\d\d:\d\d|Z)$/';
 
     public function __construct(
         private readonly Gate $gate,
@@ -47,18 +49,12 @@ class RedactApi implements MiddlewareInterface
         $this->gate->flush();
 
         $filter = $request->getQueryParams()['filter'] ?? null;
-        $searching = is_array($filter) && is_string($filter['q'] ?? null) && trim($filter['q']) !== '';
-
-        if ($searching) {
-            $this->gate->searching = true;
-        }
+        $this->gate->searching = is_array($filter) && is_string($filter['q'] ?? null) && trim($filter['q']) !== '';
 
         try {
             $response = $handler->handle($request);
         } finally {
-            if ($searching) {
-                $this->gate->searching = false;
-            }
+            $this->gate->searching = false;
         }
 
         $actor = RequestUtil::getActor($request);
@@ -68,8 +64,9 @@ class RedactApi implements MiddlewareInterface
         }
 
         $body = (string) $response->getBody();
+        $doc = preg_match('/"type"\s*:\s*"(discussions|posts)"/', $body) === 1 ? json_decode($body, true) : null;
 
-        if (! preg_match('/"type"\s*:\s*"(discussions|posts)"/', $body) || ! is_array($doc = json_decode($body, true))) {
+        if (! is_array($doc)) {
             return $response->withBody((new StreamFactory())->createStream($body));
         }
 
@@ -86,60 +83,94 @@ class RedactApi implements MiddlewareInterface
      */
     public function redact(array $doc, User $actor): array
     {
-        $resources = [];
-        if (isset($doc['data']['type'])) {
-            $resources[] = &$doc['data'];
-        } elseif (is_array($doc['data'] ?? null)) {
-            foreach ($doc['data'] as &$resource) {
-                $resources[] = &$resource;
-            }
-            unset($resource);
-        }
-        if (is_array($doc['included'] ?? null)) {
-            foreach ($doc['included'] as &$resource) {
-                $resources[] = &$resource;
-            }
-            unset($resource);
+        $data = $doc['data'] ?? null;
+        $single = is_array($data) && isset($data['type']);
+
+        $groups = [
+            'data' => $single ? [$data] : (is_array($data) ? $data : []),
+            'included' => is_array($doc['included'] ?? null) ? $doc['included'] : [],
+        ];
+
+        $posts = $this->postsOf($groups);
+
+        foreach ($groups as $key => $resources) {
+            $groups[$key] = array_map(fn (mixed $resource) => $this->redactResource($resource, $posts, $actor), $resources);
         }
 
-        // Each post's discussion and author come from the database, in one
-        // query: a post's discussion linkage is only there when included.
-        $postIds = [];
-        foreach ($resources as $resource) {
-            if (is_array($resource) && ($resource['type'] ?? null) === 'posts' && is_numeric($resource['id'] ?? null)) {
-                $postIds[] = (int) $resource['id'];
-            }
+        if ($single) {
+            $doc['data'] = $groups['data'][0];
+        } elseif (is_array($data)) {
+            $doc['data'] = $groups['data'];
         }
-        $posts = $postIds ? $this->db->table('posts')->whereIn('id', array_values(array_unique($postIds)))
-            ->get(['id', 'discussion_id', 'user_id'])->keyBy('id')->all() : [];
-
-        $ids = [];
-        foreach ($resources as $resource) {
-            if (is_array($resource) && ($resource['type'] ?? null) === 'discussions' && is_numeric($resource['id'] ?? null)) {
-                $ids[] = (int) $resource['id'];
-            }
+        if (isset($doc['included'])) {
+            $doc['included'] = $groups['included'];
         }
-        foreach ($posts as $post) {
-            $ids[] = (int) $post->discussion_id;
-        }
-        // Every discussion this document mentions, in one query.
-        $this->gate->prime(array_values(array_unique($ids)));
-
-        foreach ($resources as &$resource) {
-            if (! is_array($resource) || ! is_numeric($resource['id'] ?? null)) {
-                continue;
-            }
-
-            if (($resource['type'] ?? null) === 'discussions' && $this->gate->restricted($actor, (int) $resource['id'])) {
-                $resource['attributes'] = $this->keep($resource['attributes'] ?? [], self::DISCUSSION_TEXT);
-            } elseif (($resource['type'] ?? null) === 'posts' && ($post = $posts[(int) $resource['id']] ?? null)
-                && $this->gate->withholds($actor, (int) $post->discussion_id, $post->user_id ? (int) $post->user_id : null)) {
-                $resource['attributes'] = $this->keep($resource['attributes'] ?? [], self::POST_TEXT);
-            }
-        }
-        unset($resource);
 
         return $doc;
+    }
+
+    /**
+     * Each post's discussion and author, from the database in one query (a
+     * post's discussion linkage is only there when included), and every
+     * discussion's tags in one more.
+     *
+     * @param array<string, array<mixed>> $groups
+     * @return array<int, array{0: int, 1: int|null}> post id => [discussion id, author id]
+     */
+    private function postsOf(array $groups): array
+    {
+        $postIds = $discussionIds = [];
+        foreach ($groups as $resources) {
+            foreach ($resources as $resource) {
+                $id = is_array($resource) ? ($resource['id'] ?? null) : null;
+                if (! is_numeric($id)) {
+                    continue;
+                }
+                if ($resource['type'] === 'posts') {
+                    $postIds[] = (int) $id;
+                } elseif ($resource['type'] === 'discussions') {
+                    $discussionIds[] = (int) $id;
+                }
+            }
+        }
+
+        $posts = [];
+        if ($postIds !== []) {
+            foreach ($this->db->table('posts')->whereIn('id', array_values(array_unique($postIds)))->get(['id', 'discussion_id', 'user_id']) as $row) {
+                $id = $row->id ?? null;
+                $discussion = $row->discussion_id ?? null;
+                $author = $row->user_id ?? null;
+                if (is_numeric($id) && is_numeric($discussion)) {
+                    $posts[(int) $id] = [(int) $discussion, is_numeric($author) ? (int) $author : null];
+                    $discussionIds[] = (int) $discussion;
+                }
+            }
+        }
+
+        $this->gate->prime(array_values(array_unique($discussionIds)));
+
+        return $posts;
+    }
+
+    /**
+     * @param array<int, array{0: int, 1: int|null}> $posts
+     */
+    private function redactResource(mixed $resource, array $posts, User $actor): mixed
+    {
+        if (! is_array($resource) || ! is_numeric($resource['id'] ?? null) || ! is_array($resource['attributes'] ?? null)) {
+            return $resource;
+        }
+
+        $id = (int) $resource['id'];
+        $type = $resource['type'] ?? null;
+
+        if ($type === 'discussions' && $this->gate->restricted($actor, $id)) {
+            $resource['attributes'] = $this->keep($resource['attributes'], self::DISCUSSION_TEXT);
+        } elseif ($type === 'posts' && isset($posts[$id]) && $this->gate->withholds($actor, $posts[$id][0], $posts[$id][1])) {
+            $resource['attributes'] = $this->keep($resource['attributes'], self::POST_TEXT);
+        }
+
+        return $resource;
     }
 
     /**
@@ -151,8 +182,8 @@ class RedactApi implements MiddlewareInterface
     {
         return array_filter(
             $attributes,
-            fn ($value, $key) => $value === null || is_bool($value) || is_int($value) || is_float($value)
-                || (is_string($value) && (in_array($key, $text, true) || preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?([+-]\d\d:\d\d|Z)$/', $value))),
+            fn (mixed $value, int|string $key) => $value === null || is_bool($value) || is_int($value) || is_float($value)
+                || (is_string($value) && (in_array($key, $text, true) || preg_match(self::TIMESTAMP, $value) === 1)),
             ARRAY_FILTER_USE_BOTH
         );
     }

@@ -27,20 +27,21 @@ class WithholdNotifications
      */
     public function __invoke(BlueprintInterface $blueprint, array $recipients): array
     {
-        if (! $recipients || ! $this->gate->active()) {
+        if ($recipients === [] || ! $this->gate->active()) {
             return $recipients;
         }
 
         $items = [];
         foreach ([$blueprint->getSubject(), ...array_values(get_object_vars($blueprint))] as $model) {
-            if ($model instanceof Post && $model->discussion_id) {
-                $items[] = [(int) $model->discussion_id, $model->user_id ? (int) $model->user_id : null];
-            } elseif ($model instanceof Discussion && $model->id) {
+            if ($model instanceof Post && (int) $model->discussion_id > 0) {
+                $author = $model->user_id;
+                $items[] = [(int) $model->discussion_id, is_numeric($author) ? (int) $author : null];
+            } elseif ($model instanceof Discussion && (int) $model->id > 0) {
                 $items[] = [(int) $model->id, null];
             }
         }
 
-        if (! $items) {
+        if ($items === []) {
             return $recipients;
         }
 

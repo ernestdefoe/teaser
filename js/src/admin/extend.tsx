@@ -42,7 +42,17 @@ export default [
     .customSetting(function (this: ExtensionPage) {
       return <GroupSelect stream={this.setting('lr-teaser.premium_group')} label={t('premium_group_label')} help={t('premium_group_help')} />;
     }, 90)
-    .setting(() => ({ type: 'number', setting: 'lr-teaser.teaser_length', min: 50, max: 2000, label: t('teaser_length_label'), help: t('teaser_length_help') }), 85)
+    .setting(
+      () => ({
+        type: 'number',
+        setting: 'lr-teaser.teaser_length',
+        min: 50,
+        max: 2000,
+        label: t('teaser_length_label'),
+        help: t('teaser_length_help'),
+      }),
+      85
+    )
     .customSetting(heading('content_section'), 80)
     .setting(() => ({ type: 'text', setting: 'lr-teaser.heading', label: t('heading_label') }), 75)
     .setting(() => ({ type: 'textarea', setting: 'lr-teaser.message', label: t('message_label') }), 70)

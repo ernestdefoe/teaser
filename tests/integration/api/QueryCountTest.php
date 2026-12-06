@@ -17,8 +17,10 @@ class QueryCountTest extends TeaserTestCase
         for ($i = $existing + 1; $i <= $count; $i++) {
             $d = 100 + $i;
             $p = 1000 + $i;
-            $this->database()->table('discussions')->insert(['id' => $d, 'title' => "Premium $i", 'slug' => "premium-$i", 'created_at' => Carbon::now(), 'last_posted_at' => Carbon::now(), 'user_id' => self::PREMIUM, 'first_post_id' => $p, 'last_post_id' => $p, 'comment_count' => 1, 'last_post_number' => 1]);
+            $this->database()->table('discussions')->insert(['id' => $d, 'title' => "Premium $i", 'slug' => "premium-$i", 'created_at' => Carbon::now(), 'last_posted_at' => Carbon::now(), 'user_id' => self::PREMIUM, 'comment_count' => 1, 'last_post_number' => 1]);
             $this->database()->table('posts')->insert(['id' => $p, 'discussion_id' => $d, 'number' => 1, 'created_at' => Carbon::now(), 'user_id' => self::PREMIUM, 'type' => 'comment', 'content' => "<t>Opening $i HIDDEN words</t>"]);
+            // Linked after the post exists: MySQL and PostgreSQL check the foreign keys.
+            $this->database()->table('discussions')->where('id', $d)->update(['first_post_id' => $p, 'last_post_id' => $p]);
             $this->database()->table('discussion_tag')->insert(['discussion_id' => $d, 'tag_id' => self::PREMIUM_TAG]);
         }
     }

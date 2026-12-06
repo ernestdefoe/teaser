@@ -78,6 +78,9 @@ class GateTest extends TeaserTestCase
     #[DataProvider('restrictedReaders')]
     public function a_word_search_cannot_see_into_the_hidden_text(?int $actor): void
     {
+        // MySQL's full-text index can't see a test's uncommitted rows: the LIKE search runs the same visibility scope.
+        $this->setting('search_cjk_mode', '1');
+
         foreach ([self::TAIL, self::REPLY, 'premium opening'] as $word) {
             $response = $this->api('GET', '/discussions', $actor, null, ['filter' => ['q' => $word], 'include' => 'mostRelevantPost']);
             $this->assertNotContains('1', array_column($this->json($response)['data'], 'id'), "found by \"$word\"");
@@ -92,6 +95,7 @@ class GateTest extends TeaserTestCase
     #[Test]
     public function a_premium_member_finds_it_by_any_word(): void
     {
+        $this->setting('search_cjk_mode', '1');
         $response = $this->api('GET', '/discussions', self::PREMIUM, null, ['filter' => ['q' => self::REPLY]]);
         $this->assertContains('1', array_column($this->json($response)['data'], 'id'));
     }

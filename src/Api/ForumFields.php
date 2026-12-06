@@ -32,8 +32,13 @@ class ForumFields
     /** @return array<string, mixed> */
     private function box(): array
     {
-        $text = fn (string $key): string => trim((string) $this->settings->get('lr-teaser.'.$key));
-        $bullets = preg_split('/\R/', $text('bullets')) ?: [];
+        $text = function (string $key): string {
+            $value = $this->settings->get('lr-teaser.'.$key);
+
+            return is_string($value) ? trim($value) : '';
+        };
+        $bullets = preg_split('/\R/', $text('bullets'));
+        $bullets = $bullets === false ? [] : $bullets;
 
         return [
             'heading' => $text('heading'),

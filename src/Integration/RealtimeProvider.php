@@ -11,6 +11,6 @@ class RealtimeProvider extends AbstractServiceProvider
 {
     public function register(): void
     {
-        $this->container->extend(Generator::class, fn (Generator $generator, $container) => new RealtimePublicPayload($generator, $container->make(Gate::class)));
+        $this->container->extend(Generator::class, fn (Generator $generator) => new RealtimePublicPayload($generator, $this->container->make(Gate::class)));
     }
 }
