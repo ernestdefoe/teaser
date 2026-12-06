@@ -133,7 +133,7 @@ class Gate
     /**
      * Whether this post's text is withheld from this reader: any post in a
      * premium discussion except their own. (The first post still shows its
-     * opening lines; see Formatter\TeaseContent.)
+     * opening lines; see Formatter\TeaseContent.).
      */
     public function withholds(User $actor, int $discussionId, ?int $authorId): bool
     {

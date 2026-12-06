@@ -23,7 +23,7 @@ class ExcerptTest extends TestCase
     public function testLongPostIsCutAtAWordBoundary(): void
     {
         $text = str_repeat('word ', 100);
-        $out = Excerpt::html('<p>' . $text . '</p>', 40);
+        $out = Excerpt::html('<p>'.$text.'</p>', 40);
 
         $this->assertStringEndsWith('…</p>', $out);
         $this->assertLessThanOrEqual(40 + 1, mb_strlen(strip_tags($out)));
