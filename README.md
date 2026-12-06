@@ -16,12 +16,13 @@ hand.
 - **Teaser.** A non-member opening a premium discussion sees the first post
   truncated to a configurable length (default 280 characters, about two to
   three lines) and the post fades out into the box. The rest of the first post
-  and every reply carry no body in the API response.
+  and every reply never leave the server.
 - **No replies.** Non-members cannot reply; the API refuses the post, not just
   the button. Premium members, admins and anyone granted the bypass permission
-  (give it to moderators) can read and reply normally.
+  (moderators get it on install) can read and reply normally.
 - **The box.** Heading, message, bullet points, and two call-to-action buttons:
-  one for guests (log in or sign up) and one for logged-in non-members (join).
+  one for guests (log in or sign up) and one for logged-in non-members (join),
+  each with an optional heading and message of its own.
   All of it is edited on the extension's admin page.
 - **Same for everyone.** There is no crawler branch, no user-agent check and no
   hidden field a crawler sees. Guests and search engines receive identical
@@ -30,7 +31,7 @@ hand.
 ## Requirements
 
 - Flarum 2.0 or newer
-- `flarum/tags` to pick premium tags (the extension is inert without it)
+- `flarum/tags` to pick premium tags (without it nothing is gated)
 
 ## Install
 
@@ -43,22 +44,35 @@ Then open the extension's page in the admin:
 
 1. Pick the **premium tags**.
 2. Pick the **premium group**. Create it first if needed; membership is manual.
-3. Optionally grant **Bypass the premium teaser** to moderators.
-4. Write the box copy and the two buttons.
+3. Moderators get **Read and reply in premium discussions** on install;
+   change that on the Permissions page.
+4. Write the box: heading, message, bullet points, and a button for guests
+   and one for logged-in members (each audience can have its own heading
+   and message). With no guest link, the guest button opens the log-in
+   window and a sign-up link sits beside it.
 5. Save.
 
 ## Does the content leak?
 
-The body is removed server-side, in the post serializer, so it is absent from
+No, by design and by test. Everything is withheld on the server:
 
-- the post index and every post response,
-- the discussion payload and its `firstPost` include,
-- the page Flarum preloads into the HTML, and
-- any extension that includes posts.
+- **Replies** are left out of every post query (the discussion page, the
+  post list, profiles, search, includes) for anyone outside the premium
+  group. Their own posts stay visible to their authors.
+- **The first post** renders as its opening lines wherever it is rendered:
+  the API, the page Google and no-JS visitors get, emails and feeds.
+- **Search** can't be used to test whether the hidden text has a word: for
+  those readers, premium posts aren't searchable. Titles are.
+- **Other extensions** that add text of their own to discussions or posts
+  (excerpts, last replies) are filtered by allow-list in the API response.
+- **SEO tags** (fof/seo, og-image, JSON-LD) on a premium discussion's page
+  are replaced with the same opening lines a guest sees.
+- **Notifications** (replies to followed discussions, mentions, follow-tags)
+  are not sent to anyone who couldn't read the post.
+- **Replies** are refused by the permission gate, not only hidden by the UI.
+- **Realtime** pushes on the public channel carry no premium text.
 
-Reply bodies are empty strings for non-members. The forum UI never draws the
-hidden part of the stream; the empty payload is the backstop for direct API
-use.
+Google gets exactly what a guest gets: there is no crawler path.
 
 ## Markdown and formatting in the teaser
 
@@ -75,13 +89,16 @@ cd js && npm install && npm run build
 
 `js/dist` is committed: installs from Packagist need the built bundles.
 
-The excerpt logic has unit tests:
+Tests:
 
 ```sh
 composer install
-vendor/bin/phpunit --testsuite unit
+composer test:unit
+composer test:setup   # once; DB_DRIVER=mysql|pgsql|sqlite
+composer test:integration
 ```
 
-The rest of the behaviour is API- and browser-verified on a bench: guest,
-logged-in non-member, premium member and admin each see the expected payload
-and page.
+The integration tests check, for a guest, a logged-in member, a premium
+member, a moderator and an admin, every way the hidden text could leave:
+API, page HTML and head tags, search, other extensions' fields,
+notifications, replies, and the query count (no N+1).
