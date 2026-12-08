@@ -7,14 +7,6 @@
  * server for them. See src/Gate.php for who counts as premium.
  */
 
-use Flarum\Api\Context;
-use Flarum\Api\Endpoint;
-use Flarum\Api\Resource\DiscussionResource;
-use Flarum\Api\Resource\ForumResource;
-use Flarum\Api\Resource\PostResource;
-use Flarum\Discussion\Discussion;
-use Flarum\Extend;
-use Flarum\Post\Post;
 use ErnestDefoe\Teaser\Access\DiscussionPolicy;
 use ErnestDefoe\Teaser\Access\ScopePostVisibility;
 use ErnestDefoe\Teaser\Api\DiscussionFields;
@@ -27,6 +19,14 @@ use ErnestDefoe\Teaser\Integration\RealtimeProvider;
 use ErnestDefoe\Teaser\Listener\TrackQueueJobs;
 use ErnestDefoe\Teaser\Listener\WithholdNotifications;
 use ErnestDefoe\Teaser\Provider;
+use Flarum\Api\Context;
+use Flarum\Api\Endpoint;
+use Flarum\Api\Resource\DiscussionResource;
+use Flarum\Api\Resource\ForumResource;
+use Flarum\Api\Resource\PostResource;
+use Flarum\Discussion\Discussion;
+use Flarum\Extend;
+use Flarum\Post\Post;
 
 // A page of discussions or posts: their tags in one query, before serialising.
 $prime = fn (string $key) => fn (Endpoint\Index $endpoint) => $endpoint->beforeSerialization(

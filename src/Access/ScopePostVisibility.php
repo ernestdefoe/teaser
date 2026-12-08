@@ -2,10 +2,10 @@
 
 namespace ErnestDefoe\Teaser\Access;
 
+use ErnestDefoe\Teaser\Gate;
 use Flarum\User\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
-use ErnestDefoe\Teaser\Gate;
 
 /**
  * Replies in a premium discussion are left out of every post query (the

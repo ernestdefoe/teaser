@@ -2,11 +2,11 @@
 
 namespace ErnestDefoe\Teaser\Http;
 
+use ErnestDefoe\Teaser\Gate;
 use Flarum\Http\RequestUtil;
 use Flarum\User\User;
 use Illuminate\Database\ConnectionInterface;
 use Laminas\Diactoros\StreamFactory;
-use ErnestDefoe\Teaser\Gate;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;

@@ -2,10 +2,10 @@
 
 namespace ErnestDefoe\Teaser\Access;
 
+use ErnestDefoe\Teaser\Gate;
 use Flarum\Discussion\Discussion;
 use Flarum\User\Access\AbstractPolicy;
 use Flarum\User\User;
-use ErnestDefoe\Teaser\Gate;
 
 /**
  * Replies in a premium discussion take being premium (Karl's policy, now

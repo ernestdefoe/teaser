@@ -2,12 +2,12 @@
 
 namespace ErnestDefoe\Teaser\Formatter;
 
+use ErnestDefoe\Teaser\Excerpt;
+use ErnestDefoe\Teaser\Gate;
 use Flarum\Http\RequestUtil;
 use Flarum\Post\CommentPost;
 use Flarum\Settings\SettingsRepositoryInterface;
 use Flarum\User\Guest;
-use ErnestDefoe\Teaser\Excerpt;
-use ErnestDefoe\Teaser\Gate;
 use Psr\Http\Message\ServerRequestInterface;
 
 /**

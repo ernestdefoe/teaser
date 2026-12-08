@@ -2,12 +2,12 @@
 
 namespace ErnestDefoe\Teaser\Listener;
 
+use ErnestDefoe\Teaser\Gate;
 use Flarum\Discussion\Discussion;
 use Flarum\Notification\Blueprint\BlueprintInterface;
 use Flarum\Post\Post;
 use Flarum\User\User;
 use Illuminate\Database\Eloquent\Collection;
-use ErnestDefoe\Teaser\Gate;
 
 /**
  * Nobody restricted is notified about a premium discussion, by any driver

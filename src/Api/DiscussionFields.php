@@ -2,10 +2,10 @@
 
 namespace ErnestDefoe\Teaser\Api;
 
+use ErnestDefoe\Teaser\Gate;
 use Flarum\Api\Context;
 use Flarum\Api\Schema;
 use Flarum\Discussion\Discussion;
-use ErnestDefoe\Teaser\Gate;
 
 /**
  * `premiumTeaser` tells the forum that this discussion is premium for the current

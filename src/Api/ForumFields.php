@@ -2,10 +2,10 @@
 
 namespace ErnestDefoe\Teaser\Api;
 
-use Flarum\Api\Schema;
-use Flarum\Settings\SettingsRepositoryInterface;
 use ErnestDefoe\Teaser\Formatter\TeaseContent;
 use ErnestDefoe\Teaser\Gate;
+use Flarum\Api\Schema;
+use Flarum\Settings\SettingsRepositoryInterface;
 
 /**
  * The box's copy travels on the forum payload (Karl's design), so opening a

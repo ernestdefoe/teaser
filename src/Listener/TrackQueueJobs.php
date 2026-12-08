@@ -2,12 +2,12 @@
 
 namespace ErnestDefoe\Teaser\Listener;
 
+use ErnestDefoe\Teaser\Gate;
 use Flarum\Notification\Job\SendEmailNotificationJob;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
-use ErnestDefoe\Teaser\Gate;
 
 /**
  * A queue worker lives for many jobs: the gate starts each one fresh (the

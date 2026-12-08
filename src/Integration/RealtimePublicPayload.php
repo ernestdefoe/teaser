@@ -2,12 +2,12 @@
 
 namespace ErnestDefoe\Teaser\Integration;
 
+use ErnestDefoe\Teaser\Gate;
 use Flarum\Database\AbstractModel;
 use Flarum\Discussion\Discussion;
 use Flarum\Post\Post;
 use Flarum\Realtime\Push\Payload\Generator;
 use Flarum\User\User;
-use ErnestDefoe\Teaser\Gate;
 
 /**
  * flarum/realtime pushes each change twice: to every connected member, built

@@ -2,10 +2,10 @@
 
 namespace ErnestDefoe\Teaser\Http;
 
-use Flarum\Frontend\Document;
-use Flarum\Http\RequestUtil;
 use ErnestDefoe\Teaser\Excerpt;
 use ErnestDefoe\Teaser\Gate;
+use Flarum\Frontend\Document;
+use Flarum\Http\RequestUtil;
 use Psr\Http\Message\ServerRequestInterface;
 
 /**

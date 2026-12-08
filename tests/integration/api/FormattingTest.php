@@ -2,8 +2,8 @@
 
 namespace ErnestDefoe\Teaser\Tests\integration\api;
 
-use Flarum\Formatter\Formatter;
 use ErnestDefoe\Teaser\Tests\integration\TeaserTestCase;
+use Flarum\Formatter\Formatter;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 

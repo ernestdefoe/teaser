@@ -2,6 +2,7 @@
 
 namespace ErnestDefoe\Teaser\Tests\integration\api;
 
+use ErnestDefoe\Teaser\Tests\integration\TeaserTestCase;
 use Flarum\Api\Resource\DiscussionResource;
 use Flarum\Api\Resource\PostResource;
 use Flarum\Api\Schema;
@@ -9,7 +10,6 @@ use Flarum\Discussion\Discussion;
 use Flarum\Extend;
 use Flarum\Frontend\Document;
 use Flarum\Post\Post;
-use ErnestDefoe\Teaser\Tests\integration\TeaserTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
