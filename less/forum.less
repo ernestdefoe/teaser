@@ -4,17 +4,22 @@
 // link-recolouring themes all keep their contrast. The `html:not(#x-lt)`
 // prefix beats themes that recolour every link (Bespoke's 0,3,1 rule).
 
+// The admin picks 2–5 lines; at core's 1.7 line-height a line is 1.7em, so the
+// cut lands on a line and only the last one fades.
 .LrTeaserPost .Post-body {
   position: relative;
-  max-height: 8.5em; // five lines at core's 1.7 line-height: the cut lands on a line
+  max-height: calc(var(--lr-teaser-lines, 3) * 1.7em);
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
-  mask-image: linear-gradient(to bottom, #000 40%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.7em), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.7em), transparent);
 
   > :last-child {
     margin-bottom: 0;
   }
 }
+.LrTeaserPost--2 { --lr-teaser-lines: 2; }
+.LrTeaserPost--4 { --lr-teaser-lines: 4; }
+.LrTeaserPost--5 { --lr-teaser-lines: 5; }
 
 .LrTeaser {
   margin: 14px 0 6px;

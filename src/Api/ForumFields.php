@@ -4,6 +4,7 @@ namespace LinkRobins\Teaser\Api;
 
 use Flarum\Api\Schema;
 use Flarum\Settings\SettingsRepositoryInterface;
+use LinkRobins\Teaser\Formatter\TeaseContent;
 use LinkRobins\Teaser\Gate;
 
 /**
@@ -44,8 +45,25 @@ class ForumFields
             'heading' => $text('heading'),
             'message' => $text('message'),
             'bullets' => array_values(array_filter(array_map('trim', $bullets), fn ($line) => $line !== '')),
-            'guest' => ['heading' => $text('guest_heading'), 'message' => $text('guest_message'), 'text' => $text('guest_button_text'), 'url' => $text('guest_button_url')],
-            'member' => ['heading' => $text('member_heading'), 'message' => $text('member_message'), 'text' => $text('member_button_text'), 'url' => $text('member_button_url')],
+            'lines' => TeaseContent::lines($this->settings->get('lr-teaser.lines')),
+            'guest' => $this->audience('guest', $text),
+            'member' => $this->audience('member', $text),
+        ];
+    }
+
+    /**
+     * @param callable(string): string $text
+     * @return array<string, string>
+     */
+    private function audience(string $who, callable $text): array
+    {
+        return [
+            'heading' => $text($who.'_heading'),
+            'message' => $text($who.'_message'),
+            'text' => $text($who.'_button_text'),
+            'url' => $text($who.'_button_url'),
+            'text2' => $text($who.'_button2_text'),
+            'url2' => $text($who.'_button2_url'),
         ];
     }
 }

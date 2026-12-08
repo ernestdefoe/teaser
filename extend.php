@@ -57,7 +57,7 @@ return [
     (new Extend\Settings())
         ->default('lr-teaser.premium_tags', '[]')
         ->default('lr-teaser.premium_group', '')
-        ->default('lr-teaser.teaser_length', 280)
+        ->default('lr-teaser.lines', 3)
         ->default('lr-teaser.heading', 'This discussion is for premium members')
         ->default('lr-teaser.message', 'You are reading the opening lines. Premium members can read the whole discussion and join in.')
         ->default('lr-teaser.bullets', '')
@@ -65,10 +65,14 @@ return [
         ->default('lr-teaser.guest_message', '')
         ->default('lr-teaser.guest_button_text', 'Log in')
         ->default('lr-teaser.guest_button_url', '')
+        ->default('lr-teaser.guest_button2_text', '')
+        ->default('lr-teaser.guest_button2_url', '')
         ->default('lr-teaser.member_heading', '')
         ->default('lr-teaser.member_message', '')
         ->default('lr-teaser.member_button_text', 'Become a premium member')
-        ->default('lr-teaser.member_button_url', ''),
+        ->default('lr-teaser.member_button_url', '')
+        ->default('lr-teaser.member_button2_text', '')
+        ->default('lr-teaser.member_button2_url', ''),
 
     // Premium is a tag, so without flarum/tags there is nothing to gate.
     (new Extend\Conditional())->whenExtensionEnabled('flarum-tags', fn () => [

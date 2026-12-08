@@ -44,12 +44,12 @@ export default [
     }, 90)
     .setting(
       () => ({
-        type: 'number',
-        setting: 'lr-teaser.teaser_length',
-        min: 50,
-        max: 2000,
-        label: t('teaser_length_label'),
-        help: t('teaser_length_help'),
+        type: 'select',
+        setting: 'lr-teaser.lines',
+        options: { 2: t('lines_2'), 3: t('lines_3'), 4: t('lines_4'), 5: t('lines_5') },
+        default: '3',
+        label: t('lines_label'),
+        help: t('lines_help'),
       }),
       85
     )
@@ -62,9 +62,13 @@ export default [
     .setting(() => ({ type: 'textarea', setting: 'lr-teaser.guest_message', label: t('section_message_label') }), 56)
     .setting(() => ({ type: 'text', setting: 'lr-teaser.guest_button_text', label: t('button_text_label') }), 54)
     .setting(() => ({ type: 'text', setting: 'lr-teaser.guest_button_url', label: t('button_url_label'), help: t('button_url_help') }), 52)
+    .setting(() => ({ type: 'text', setting: 'lr-teaser.guest_button2_text', label: t('button2_text_label'), help: t('button2_text_help') }), 50)
+    .setting(() => ({ type: 'text', setting: 'lr-teaser.guest_button2_url', label: t('button2_url_label') }), 48)
     .customSetting(heading('member_section', 'member_help'), 45)
     .setting(() => ({ type: 'text', setting: 'lr-teaser.member_heading', label: t('section_heading_label') }), 43)
     .setting(() => ({ type: 'textarea', setting: 'lr-teaser.member_message', label: t('section_message_label') }), 41)
     .setting(() => ({ type: 'text', setting: 'lr-teaser.member_button_text', label: t('button_text_label') }), 39)
-    .setting(() => ({ type: 'text', setting: 'lr-teaser.member_button_url', label: t('button_url_label'), help: t('button_url_help') }), 37),
+    .setting(() => ({ type: 'text', setting: 'lr-teaser.member_button_url', label: t('button_url_label'), help: t('button_url_help') }), 37)
+    .setting(() => ({ type: 'text', setting: 'lr-teaser.member_button2_text', label: t('button2_text_label'), help: t('button2_text_help') }), 35)
+    .setting(() => ({ type: 'text', setting: 'lr-teaser.member_button2_url', label: t('button2_url_label') }), 33),
 ];

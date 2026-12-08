@@ -9,12 +9,15 @@ interface Audience {
   message: string;
   text: string;
   url: string;
+  text2: string;
+  url2: string;
 }
 
 export interface TeaserConfig {
   heading: string;
   message: string;
   bullets: string[];
+  lines: number;
   guest: Audience;
   member: Audience;
 }
@@ -31,7 +34,8 @@ function safeUrl(url: string): string | null {
  * The box that closes a premium discussion for a reader outside the premium
  * group (Karl's card, restyled like Kiosk's teaser). Every word is edited in
  * the admin; a guest and a logged-in member each get their own heading,
- * message and button, falling back to the shared ones.
+ * message and up to two buttons ("Purchase now" and "Browse all benefits"),
+ * falling back to the shared heading and message.
  */
 export default class TeaserBox extends Component {
   view() {
@@ -66,17 +70,30 @@ export default class TeaserBox extends Component {
     );
   }
 
-  /** The button: the admin's link, or for a guest with no link, the log-in window and a sign-up link. */
+  /** The buttons: the main one, then the optional second one in a quieter style. */
   action(who: Audience, guest: boolean): Mithril.Children {
-    const url = safeUrl(who.url);
+    const main = this.main(who, guest);
+    const second = this.link(who.text2, who.url2, 'Button LrTeaser-button LrTeaser-button--second');
+    if (!main && !second) return null;
 
-    if (who.text && url) {
-      return (
-        <LinkButton className="Button Button--primary LrTeaser-button" href={url} external={/^https?:/i.test(who.url.trim())}>
-          {who.text}
-        </LinkButton>
-      );
-    }
+    return [main, second];
+  }
+
+  link(text: string, raw: string, className: string): Mithril.Children {
+    const url = safeUrl(raw);
+    if (!text || !url) return null;
+
+    return (
+      <LinkButton className={className} href={url} external={/^https?:/i.test(raw.trim())}>
+        {text}
+      </LinkButton>
+    );
+  }
+
+  /** The admin's link, or for a guest with no link, the log-in window and a sign-up link. */
+  main(who: Audience, guest: boolean): Mithril.Children {
+    const link = this.link(who.text, who.url, 'Button Button--primary LrTeaser-button');
+    if (link) return link;
 
     if (guest && who.text) {
       // No link set: log in where they are, then the page reloads as them.

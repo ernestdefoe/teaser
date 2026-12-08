@@ -166,15 +166,38 @@ class GateTest extends TeaserTestCase
         $this->assertArrayHasKey('member', $box);
     }
 
-    #[Test]
-    public function the_opening_lines_are_capped_by_the_teaser_length(): void
+    /** @return array<string, array{string, int}> */
+    public static function lineCounts(): array
     {
-        $this->setting('lr-teaser.teaser_length', '60');
+        return ['two lines' => ['2', 240], 'five lines' => ['5', 600], 'too many' => ['9', 600], 'unset' => ['', 360]];
+    }
+
+    #[Test]
+    #[DataProvider('lineCounts')]
+    public function the_opening_lines_follow_the_number_of_lines(string $lines, int $cap): void
+    {
+        $this->setting('lr-teaser.lines', $lines);
         $doc = $this->json($this->api('GET', '/posts/1', null));
         $text = html_entity_decode(strip_tags($doc['data']['attributes']['contentHtml']));
 
         $this->assertStringStartsWith(self::OPENING, $text);
-        $this->assertLessThanOrEqual(61, mb_strlen($text));
+        $this->assertLessThanOrEqual($cap + 1, mb_strlen($text));
+        $this->assertGreaterThan($cap - 60, mb_strlen($text));
         $this->assertStringEndsWith('…', $text);
+        $this->assertStringNotContainsString(self::TAIL, $text);
+    }
+
+    #[Test]
+    public function each_audience_can_have_a_second_button(): void
+    {
+        $this->setting('lr-teaser.lines', '4');
+        $this->setting('lr-teaser.member_button2_text', ' Browse all benefits ');
+        $this->setting('lr-teaser.member_button2_url', '/p/1-benefits');
+        $box = $this->json($this->api('GET', '', null))['data']['attributes']['lrTeaser'];
+
+        $this->assertSame(4, $box['lines']);
+        $this->assertSame('Browse all benefits', $box['member']['text2']);
+        $this->assertSame('/p/1-benefits', $box['member']['url2']);
+        $this->assertSame('', $box['guest']['text2']);
     }
 }

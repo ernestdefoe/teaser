@@ -63,11 +63,21 @@ class TeaseContent
         return '<r><p>'.htmlspecialchars($text, ENT_XML1 | ENT_QUOTES, 'UTF-8').'</p></r>';
     }
 
-    /** Characters of the first post a restricted reader sees (clamped 50–2000). */
+    /**
+     * Characters of the first post sent to a restricted reader: enough to fill
+     * the chosen number of lines (2–5) on the widest post column, about 110
+     * characters a line, so the fade always lands on a full line. A phone
+     * shows the same number of lines; the rest of those characters sit under
+     * the fade, and nothing past them leaves the server.
+     */
     public function length(): int
     {
-        $length = $this->settings->get('lr-teaser.teaser_length');
+        return self::lines($this->settings->get('lr-teaser.lines')) * 120;
+    }
 
-        return max(50, min(2000, is_numeric($length) ? (int) $length : 0));
+    /** The number of lines shown, 2–5 (3 when unset). */
+    public static function lines(mixed $value): int
+    {
+        return is_numeric($value) ? max(2, min(5, (int) $value)) : 3;
     }
 }

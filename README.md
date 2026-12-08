@@ -14,15 +14,16 @@ hand.
   premium. Titles, excerpts and list entries stay public: the discussion is not
   hidden.
 - **Teaser.** A non-member opening a premium discussion sees the first post
-  truncated to a configurable length (default 280 characters, about two to
-  three lines) and the post fades out into the box. The rest of the first post
-  and every reply never leave the server.
+  cut to 2, 3, 4 or 5 lines (picked in admin, 3 by default) and the last line
+  fades out into the box. About 120 characters a line are sent; the rest of the
+  first post and every reply never leave the server.
 - **No replies.** Non-members cannot reply; the API refuses the post, not just
   the button. Premium members, admins and anyone granted the bypass permission
   (moderators get it on install) can read and reply normally.
-- **The box.** Heading, message, bullet points, and two call-to-action buttons:
-  one for guests (log in or sign up) and one for logged-in non-members (join),
-  each with an optional heading and message of its own.
+- **The box.** Heading, message, bullet points (one per line, with a check
+  mark), and up to two buttons with your own text and links, such as
+  "Purchase now" and "Browse all benefits". Guests and logged-in non-members
+  each get their own buttons and an optional heading and message of their own.
   All of it is edited on the extension's admin page.
 - **Same for everyone.** There is no crawler branch, no user-agent check and no
   hidden field a crawler sees. Guests and search engines receive identical
@@ -46,11 +47,12 @@ Then open the extension's page in the admin:
 2. Pick the **premium group**. Create it first if needed; membership is manual.
 3. Moderators get **Read and reply in premium discussions** on install;
    change that on the Permissions page.
-4. Write the box: heading, message, bullet points, and a button for guests
-   and one for logged-in members (each audience can have its own heading
-   and message). With no guest link, the guest button opens the log-in
-   window and a sign-up link sits beside it.
-5. Save.
+4. Pick how many **opening lines** show (2–5).
+5. Write the box: heading, message, bullet points, and for guests and for
+   logged-in members a main button and an optional second one (each audience
+   can have its own heading and message too). With no link on the guest's main
+   button, it opens the log-in window and a sign-up link sits beside it.
+6. Save.
 
 ## Does the content leak?
 
