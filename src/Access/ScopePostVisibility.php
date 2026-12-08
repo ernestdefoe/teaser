@@ -1,11 +1,11 @@
 <?php
 
-namespace LinkRobins\Teaser\Access;
+namespace ErnestDefoe\Teaser\Access;
 
 use Flarum\User\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
-use LinkRobins\Teaser\Gate;
+use ErnestDefoe\Teaser\Gate;
 
 /**
  * Replies in a premium discussion are left out of every post query (the

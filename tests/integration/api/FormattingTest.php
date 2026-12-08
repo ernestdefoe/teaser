@@ -1,9 +1,9 @@
 <?php
 
-namespace LinkRobins\Teaser\Tests\integration\api;
+namespace ErnestDefoe\Teaser\Tests\integration\api;
 
 use Flarum\Formatter\Formatter;
-use LinkRobins\Teaser\Tests\integration\TeaserTestCase;
+use ErnestDefoe\Teaser\Tests\integration\TeaserTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 

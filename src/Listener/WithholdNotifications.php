@@ -1,13 +1,13 @@
 <?php
 
-namespace LinkRobins\Teaser\Listener;
+namespace ErnestDefoe\Teaser\Listener;
 
 use Flarum\Discussion\Discussion;
 use Flarum\Notification\Blueprint\BlueprintInterface;
 use Flarum\Post\Post;
 use Flarum\User\User;
 use Illuminate\Database\Eloquent\Collection;
-use LinkRobins\Teaser\Gate;
+use ErnestDefoe\Teaser\Gate;
 
 /**
  * Nobody restricted is notified about a premium discussion, by any driver

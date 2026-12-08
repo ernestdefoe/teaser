@@ -3,6 +3,6 @@ import teaser from './teaser';
 
 export { default as extend } from './extend';
 
-app.initializers.add('linkrobins-lr-teaser', () => {
+app.initializers.add('ernestdefoe-teaser', () => {
   teaser();
 });

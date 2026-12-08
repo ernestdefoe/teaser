@@ -1,10 +1,10 @@
 <?php
 
-namespace LinkRobins\Teaser\Tests\integration\api;
+namespace ErnestDefoe\Teaser\Tests\integration\api;
 
 use Carbon\Carbon;
 use ErnestDefoe\FlarumDevKit\AssertsQueryCount;
-use LinkRobins\Teaser\Tests\integration\TeaserTestCase;
+use ErnestDefoe\Teaser\Tests\integration\TeaserTestCase;
 use PHPUnit\Framework\Attributes\Test;
 
 /** The gate costs the same for 1 premium discussion or 20 (no N+1), for every kind of reader. */

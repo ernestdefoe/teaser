@@ -8,7 +8,7 @@ import type ItemList from 'flarum/common/utils/ItemList';
 import type Mithril from 'mithril';
 import TeaserBox from './components/TeaserBox';
 
-const teased = (discussion?: Discussion | false | null): boolean => !!discussion && !!discussion.attribute('lrTeaser');
+const teased = (discussion?: Discussion | false | null): boolean => !!discussion && !!discussion.attribute('premiumTeaser');
 
 /**
  * A premium discussion, seen from outside. The server already sent only the
@@ -19,7 +19,7 @@ export default function teaser() {
   extend(CommentPost.prototype, 'classes', function (this: CommentPost, classes: string[]) {
     const post = this.attrs.post;
     if (post.number() === 1 && teased(post.discussion())) {
-      classes.push('LrTeaserPost', `LrTeaserPost--${app.forum.attribute<{ lines?: number }>('lrTeaser')?.lines || 3}`);
+      classes.push('PremiumTeaserPost', `PremiumTeaserPost--${app.forum.attribute<{ lines?: number }>('premiumTeaser')?.lines || 3}`);
     }
   });
 

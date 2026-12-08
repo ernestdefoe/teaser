@@ -1,13 +1,13 @@
 <?php
 
-namespace LinkRobins\Teaser\Formatter;
+namespace ErnestDefoe\Teaser\Formatter;
 
 use Flarum\Http\RequestUtil;
 use Flarum\Post\CommentPost;
 use Flarum\Settings\SettingsRepositoryInterface;
 use Flarum\User\Guest;
-use LinkRobins\Teaser\Excerpt;
-use LinkRobins\Teaser\Gate;
+use ErnestDefoe\Teaser\Excerpt;
+use ErnestDefoe\Teaser\Gate;
 use Psr\Http\Message\ServerRequestInterface;
 
 /**
@@ -72,7 +72,7 @@ class TeaseContent
      */
     public function length(): int
     {
-        return self::lines($this->settings->get('lr-teaser.lines')) * 120;
+        return self::lines($this->settings->get('ernestdefoe-teaser.lines')) * 120;
     }
 
     /** The number of lines shown, 2–5 (3 when unset). */

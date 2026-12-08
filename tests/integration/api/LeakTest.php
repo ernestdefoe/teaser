@@ -1,6 +1,6 @@
 <?php
 
-namespace LinkRobins\Teaser\Tests\integration\api;
+namespace ErnestDefoe\Teaser\Tests\integration\api;
 
 use Flarum\Api\Resource\DiscussionResource;
 use Flarum\Api\Resource\PostResource;
@@ -9,7 +9,7 @@ use Flarum\Discussion\Discussion;
 use Flarum\Extend;
 use Flarum\Frontend\Document;
 use Flarum\Post\Post;
-use LinkRobins\Teaser\Tests\integration\TeaserTestCase;
+use ErnestDefoe\Teaser\Tests\integration\TeaserTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -134,7 +134,7 @@ class LeakTest extends TeaserTestCase
     #[Test]
     public function the_email_job_prints_the_whole_post_only_to_who_may_read_it(): void
     {
-        $gate = $this->app()->getContainer()->make(\LinkRobins\Teaser\Gate::class);
+        $gate = $this->app()->getContainer()->make(\ErnestDefoe\Teaser\Gate::class);
         $post = Post::query()->findOrFail(2);
 
         // Rendered with no request: a guest, so nothing.

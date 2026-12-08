@@ -1,5 +1,5 @@
 {
-    "name": "linkrobins/lr-teaser",
+    "name": "ernestdefoe/teaser",
     "description": "Premium discussions show non-premium users the opening lines of the first post and an editable upsell box instead of the body and replies.",
     "type": "flarum-extension",
     "license": "MIT",
@@ -12,8 +12,13 @@
     ],
     "authors": [
         {
+            "name": "Ernest Defoe",
+            "email": "ernestdefoe@gmail.com"
+        },
+        {
             "name": "Link Robins",
-            "email": "karl@linkrobins.com"
+            "email": "karl@linkrobins.com",
+            "role": "Original author"
         }
     ],
     "require": {
@@ -34,17 +39,17 @@
     },
     "autoload": {
         "psr-4": {
-            "LinkRobins\\Teaser\\": "src/"
+            "ErnestDefoe\\Teaser\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "LinkRobins\\Teaser\\Tests\\": "tests/"
+            "ErnestDefoe\\Teaser\\Tests\\": "tests/"
         }
     },
     "extra": {
         "flarum-extension": {
-            "title": "Link Robins Teaser",
+            "title": "Teaser",
             "category": "feature",
             "icon": {
                 "name": "fas fa-crown",

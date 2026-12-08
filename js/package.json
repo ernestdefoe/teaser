@@ -1,6 +1,6 @@
 {
   "private": true,
-  "name": "@linkrobins/lr-teaser",
+  "name": "@ernestdefoe/teaser",
   "version": "0.1.0",
   "devDependencies": {
     "@flarum/prettier-config": "^1.0.0",

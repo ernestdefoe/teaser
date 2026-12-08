@@ -1,6 +1,6 @@
 <?php
 
-namespace LinkRobins\Teaser;
+namespace ErnestDefoe\Teaser;
 
 use Flarum\Discussion\Discussion;
 use Flarum\Settings\SettingsRepositoryInterface;
@@ -26,7 +26,7 @@ use Illuminate\Database\ConnectionInterface;
  */
 class Gate
 {
-    public const PERMISSION = 'lr-teaser.bypass';
+    public const PERMISSION = 'teaser.bypass';
 
     /**
      * 🚨 A word search reads the whole first post, not its teaser: searching
@@ -80,7 +80,7 @@ class Gate
             return $this->tags;
         }
 
-        $raw = $this->setting('lr-teaser.premium_tags');
+        $raw = $this->setting('ernestdefoe-teaser.premium_tags');
         $ids = is_string($raw) ? json_decode($raw, true) : null;
 
         return $this->tags = is_array($ids)
@@ -90,7 +90,7 @@ class Gate
 
     public function premiumGroupId(): int
     {
-        $id = $this->setting('lr-teaser.premium_group');
+        $id = $this->setting('ernestdefoe-teaser.premium_group');
 
         return is_numeric($id) ? (int) $id : 0;
     }
@@ -218,7 +218,7 @@ class Gate
         $this->tagsOf = [];
         $this->sees = [];
         $this->fresh = $fromDatabase
-            ? $this->db->table('settings')->whereIn('key', ['lr-teaser.premium_tags', 'lr-teaser.premium_group'])->pluck('value', 'key')->all()
+            ? $this->db->table('settings')->whereIn('key', ['ernestdefoe-teaser.premium_tags', 'ernestdefoe-teaser.premium_group'])->pluck('value', 'key')->all()
             : null;
     }
 

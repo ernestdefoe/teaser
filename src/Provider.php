@@ -1,6 +1,6 @@
 <?php
 
-namespace LinkRobins\Teaser;
+namespace ErnestDefoe\Teaser;
 
 use Flarum\Foundation\AbstractServiceProvider;
 

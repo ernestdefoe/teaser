@@ -1,6 +1,6 @@
 <?php
 
-namespace LinkRobins\Teaser;
+namespace ErnestDefoe\Teaser;
 
 /**
  * The opening lines of a post, as plain text (Karl's excerpt, unchanged in

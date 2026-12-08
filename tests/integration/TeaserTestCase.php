@@ -1,6 +1,6 @@
 <?php
 
-namespace LinkRobins\Teaser\Tests\integration;
+namespace ErnestDefoe\Teaser\Tests\integration;
 
 use Carbon\Carbon;
 use Flarum\Group\Group;
@@ -35,7 +35,7 @@ abstract class TeaserTestCase extends TestCase
     {
         parent::setUp();
 
-        $this->extension('flarum-tags', 'flarum-subscriptions', 'flarum-mentions', 'linkrobins-lr-teaser');
+        $this->extension('flarum-tags', 'flarum-subscriptions', 'flarum-mentions', 'ernestdefoe-teaser');
 
         $now = Carbon::now();
         // Old enough that flood control lets everyone post in the tests.
@@ -57,7 +57,7 @@ abstract class TeaserTestCase extends TestCase
                 ['user_id' => self::MODERATOR, 'group_id' => Group::MODERATOR_ID],
             ],
             'group_permission' => [
-                ['group_id' => Group::MODERATOR_ID, 'permission' => 'lr-teaser.bypass'],
+                ['group_id' => Group::MODERATOR_ID, 'permission' => 'teaser.bypass'],
             ],
             'tags' => [
                 ['id' => 1, 'name' => 'General', 'slug' => 'general', 'position' => 0],
@@ -79,8 +79,8 @@ abstract class TeaserTestCase extends TestCase
             ],
         ]);
 
-        $this->setting('lr-teaser.premium_tags', json_encode([(string) self::PREMIUM_TAG]));
-        $this->setting('lr-teaser.premium_group', (string) self::PREMIUM_GROUP);
+        $this->setting('ernestdefoe-teaser.premium_tags', json_encode([(string) self::PREMIUM_TAG]));
+        $this->setting('ernestdefoe-teaser.premium_group', (string) self::PREMIUM_GROUP);
     }
 
     /** @param array<string, mixed>|null $body */

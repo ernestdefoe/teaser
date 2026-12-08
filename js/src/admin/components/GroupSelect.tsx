@@ -23,7 +23,7 @@ export interface GroupSelectAttrs {
 export default class GroupSelect extends Component<GroupSelectAttrs> {
   view() {
     const { stream, label, help } = this.attrs;
-    const options: Record<string, string> = { none: app.translator.trans('linkrobins-lr-teaser.admin.settings.choose_group', {}, true) };
+    const options: Record<string, string> = { none: app.translator.trans('ernestdefoe-teaser.admin.settings.choose_group', {}, true) };
 
     app.store
       .all<Group>('groups')

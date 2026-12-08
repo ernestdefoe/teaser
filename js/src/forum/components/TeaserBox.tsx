@@ -39,7 +39,7 @@ function safeUrl(url: string): string | null {
  */
 export default class TeaserBox extends Component {
   view() {
-    const box = app.forum.attribute<TeaserConfig>('lrTeaser');
+    const box = app.forum.attribute<TeaserConfig>('premiumTeaser');
     if (!box) return null;
 
     const guest = !app.session.user;
@@ -49,14 +49,14 @@ export default class TeaserBox extends Component {
     const action = this.action(who, guest);
 
     return (
-      <aside className="LrTeaser" aria-label={heading || undefined}>
-        <div className="LrTeaser-icon" aria-hidden="true">
+      <aside className="PremiumTeaser" aria-label={heading || undefined}>
+        <div className="PremiumTeaser-icon" aria-hidden="true">
           <i className="fas fa-crown" />
         </div>
-        {heading ? <h3 className="LrTeaser-heading">{heading}</h3> : null}
-        {message ? <p className="LrTeaser-message">{message}</p> : null}
+        {heading ? <h3 className="PremiumTeaser-heading">{heading}</h3> : null}
+        {message ? <p className="PremiumTeaser-message">{message}</p> : null}
         {box.bullets.length ? (
-          <ul className="LrTeaser-bullets">
+          <ul className="PremiumTeaser-bullets">
             {box.bullets.map((bullet) => (
               <li>
                 <i className="fas fa-check" aria-hidden="true" />
@@ -65,7 +65,7 @@ export default class TeaserBox extends Component {
             ))}
           </ul>
         ) : null}
-        {action ? <div className="LrTeaser-actions">{action}</div> : null}
+        {action ? <div className="PremiumTeaser-actions">{action}</div> : null}
       </aside>
     );
   }
@@ -73,8 +73,11 @@ export default class TeaserBox extends Component {
   /** The buttons: the main one, then the optional second one in a quieter style. */
   action(who: Audience, guest: boolean): Mithril.Children {
     const main = this.main(who, guest);
-    const second = this.link(who.text2, who.url2, 'Button LrTeaser-button LrTeaser-button--second');
+    const second = this.link(who.text2, who.url2, 'Button PremiumTeaser-button PremiumTeaser-button--second');
     if (!main && !second) return null;
+
+    // A guest's log-in pair is [button, sign-up link]: the second button goes between them.
+    if (Array.isArray(main)) return [main[0], second, main[1]];
 
     return [main, second];
   }
@@ -92,18 +95,24 @@ export default class TeaserBox extends Component {
 
   /** The admin's link, or for a guest with no link, the log-in window and a sign-up link. */
   main(who: Audience, guest: boolean): Mithril.Children {
-    const link = this.link(who.text, who.url, 'Button Button--primary LrTeaser-button');
+    const link = this.link(who.text, who.url, 'Button Button--primary PremiumTeaser-button');
     if (link) return link;
 
     if (guest && who.text) {
       // No link set: log in where they are, then the page reloads as them.
       return [
-        <Button className="Button Button--primary LrTeaser-button" onclick={() => app.modal.show(() => import('flarum/forum/components/LogInModal'))}>
+        <Button
+          className="Button Button--primary PremiumTeaser-button"
+          onclick={() => app.modal.show(() => import('flarum/forum/components/LogInModal'))}
+        >
           {who.text}
         </Button>,
         app.forum.attribute('allowSignUp') ? (
-          <Button className="Button Button--link LrTeaser-signUp" onclick={() => app.modal.show(() => import('flarum/forum/components/SignUpModal'))}>
-            {app.translator.trans('linkrobins-lr-teaser.forum.teaser.sign_up')}
+          <Button
+            className="Button Button--link PremiumTeaser-signUp"
+            onclick={() => app.modal.show(() => import('flarum/forum/components/SignUpModal'))}
+          >
+            {app.translator.trans('ernestdefoe-teaser.forum.teaser.sign_up')}
           </Button>
         ) : null,
       ];

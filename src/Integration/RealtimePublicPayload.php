@@ -1,19 +1,19 @@
 <?php
 
-namespace LinkRobins\Teaser\Integration;
+namespace ErnestDefoe\Teaser\Integration;
 
 use Flarum\Database\AbstractModel;
 use Flarum\Discussion\Discussion;
 use Flarum\Post\Post;
 use Flarum\Realtime\Push\Payload\Generator;
 use Flarum\User\User;
-use LinkRobins\Teaser\Gate;
+use ErnestDefoe\Teaser\Gate;
 
 /**
  * flarum/realtime pushes each change twice: to every connected member, built
  * for them (gated like any API read), and on the public channel, built as a
  * guest. Members receive both, so the guest's copy (the opening lines, and
- * `lrTeaser: true`) would overwrite what a premium member may read, and their
+ * `premiumTeaser: true`) would overwrite what a premium member may read, and their
  * page would turn into the teaser. On the public channel, anything from a
  * premium discussion goes out as ids and relationships only.
  *

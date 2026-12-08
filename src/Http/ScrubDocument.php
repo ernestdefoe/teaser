@@ -1,11 +1,11 @@
 <?php
 
-namespace LinkRobins\Teaser\Http;
+namespace ErnestDefoe\Teaser\Http;
 
 use Flarum\Frontend\Document;
 use Flarum\Http\RequestUtil;
-use LinkRobins\Teaser\Excerpt;
-use LinkRobins\Teaser\Gate;
+use ErnestDefoe\Teaser\Excerpt;
+use ErnestDefoe\Teaser\Gate;
 use Psr\Http\Message\ServerRequestInterface;
 
 /**

@@ -1,9 +1,9 @@
 <?php
 
-namespace LinkRobins\Teaser\Tests\integration\api;
+namespace ErnestDefoe\Teaser\Tests\integration\api;
 
 use Carbon\Carbon;
-use LinkRobins\Teaser\Tests\integration\TeaserTestCase;
+use ErnestDefoe\Teaser\Tests\integration\TeaserTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 
@@ -20,7 +20,7 @@ class GateTest extends TeaserTestCase
 
         $this->assertSame(200, $response->getStatusCode(), $body);
         $this->assertSame('Premium discussion title', $doc['data']['attributes']['title']);
-        $this->assertTrue($doc['data']['attributes']['lrTeaser']);
+        $this->assertTrue($doc['data']['attributes']['premiumTeaser']);
         $this->assertFalse($doc['data']['attributes']['canReply'] ?? false);
         $this->assertStringContainsString(self::OPENING, $body);
         $this->assertStringNotContainsString(self::TAIL, $body);
@@ -39,7 +39,7 @@ class GateTest extends TeaserTestCase
         $body = (string) $response->getBody();
         $doc = json_decode($body, true);
 
-        $this->assertFalse($doc['data']['attributes']['lrTeaser']);
+        $this->assertFalse($doc['data']['attributes']['premiumTeaser']);
         $this->assertTrue($doc['data']['attributes']['canReply']);
         $this->assertStringContainsString(self::TAIL, $body);
         $this->assertStringContainsString(self::REPLY, $body);
@@ -141,14 +141,14 @@ class GateTest extends TeaserTestCase
     public function the_open_discussion_is_untouched(): void
     {
         $doc = $this->json($this->api('GET', '/discussions/2', null, null, []));
-        $this->assertFalse($doc['data']['attributes']['lrTeaser']);
+        $this->assertFalse($doc['data']['attributes']['premiumTeaser']);
         $this->assertStringContainsString('An open post anyone can read.', json_encode($doc));
     }
 
     #[Test]
     public function nothing_is_gated_without_premium_tags(): void
     {
-        $this->setting('lr-teaser.premium_tags', '[]');
+        $this->setting('ernestdefoe-teaser.premium_tags', '[]');
 
         $body = (string) $this->api('GET', '/discussions/1', null, null, [])->getBody();
         $this->assertStringContainsString(self::TAIL, $body);
@@ -158,8 +158,8 @@ class GateTest extends TeaserTestCase
     #[Test]
     public function the_box_copy_is_on_the_forum_payload(): void
     {
-        $this->setting('lr-teaser.bullets', "Every reply\n\n Weekly picks ");
-        $box = $this->json($this->api('GET', '', null))['data']['attributes']['lrTeaser'];
+        $this->setting('ernestdefoe-teaser.bullets', "Every reply\n\n Weekly picks ");
+        $box = $this->json($this->api('GET', '', null))['data']['attributes']['premiumTeaser'];
 
         $this->assertSame(['Every reply', 'Weekly picks'], $box['bullets']);
         $this->assertSame('Log in', $box['guest']['text']);
@@ -176,7 +176,7 @@ class GateTest extends TeaserTestCase
     #[DataProvider('lineCounts')]
     public function the_opening_lines_follow_the_number_of_lines(string $lines, int $cap): void
     {
-        $this->setting('lr-teaser.lines', $lines);
+        $this->setting('ernestdefoe-teaser.lines', $lines);
         $doc = $this->json($this->api('GET', '/posts/1', null));
         $text = html_entity_decode(strip_tags($doc['data']['attributes']['contentHtml']));
 
@@ -190,10 +190,10 @@ class GateTest extends TeaserTestCase
     #[Test]
     public function each_audience_can_have_a_second_button(): void
     {
-        $this->setting('lr-teaser.lines', '4');
-        $this->setting('lr-teaser.member_button2_text', ' Browse all benefits ');
-        $this->setting('lr-teaser.member_button2_url', '/p/1-benefits');
-        $box = $this->json($this->api('GET', '', null))['data']['attributes']['lrTeaser'];
+        $this->setting('ernestdefoe-teaser.lines', '4');
+        $this->setting('ernestdefoe-teaser.member_button2_text', ' Browse all benefits ');
+        $this->setting('ernestdefoe-teaser.member_button2_url', '/p/1-benefits');
+        $box = $this->json($this->api('GET', '', null))['data']['attributes']['premiumTeaser'];
 
         $this->assertSame(4, $box['lines']);
         $this->assertSame('Browse all benefits', $box['member']['text2']);

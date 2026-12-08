@@ -1,14 +1,14 @@
 // A premium discussion seen from outside: the opening lines (already cut on
 // the server) fade out into the box. Colours come from Flarum's custom
 // properties, so the default theme, dark mode, a coloured header and
-// link-recolouring themes all keep their contrast. The `html:not(#x-lt)`
+// link-recolouring themes all keep their contrast. The `html:not(#x-tz)`
 // prefix beats themes that recolour every link (Bespoke's 0,3,1 rule).
 
 // The admin picks 2–5 lines; at core's 1.7 line-height a line is 1.7em, so the
 // cut lands on a line and only the last one fades.
-.LrTeaserPost .Post-body {
+.PremiumTeaserPost .Post-body {
   position: relative;
-  max-height: calc(var(--lr-teaser-lines, 3) * 1.7em);
+  max-height: calc(var(--teaser-lines, 3) * 1.7em);
   overflow: hidden;
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 1.7em), transparent);
   mask-image: linear-gradient(to bottom, #000 calc(100% - 1.7em), transparent);
@@ -17,11 +17,11 @@
     margin-bottom: 0;
   }
 }
-.LrTeaserPost--2 { --lr-teaser-lines: 2; }
-.LrTeaserPost--4 { --lr-teaser-lines: 4; }
-.LrTeaserPost--5 { --lr-teaser-lines: 5; }
+.PremiumTeaserPost--2 { --teaser-lines: 2; }
+.PremiumTeaserPost--4 { --teaser-lines: 4; }
+.PremiumTeaserPost--5 { --teaser-lines: 5; }
 
-.LrTeaser {
+.PremiumTeaser {
   margin: 14px 0 6px;
   padding: 22px 24px 24px;
   border: 1px solid var(--control-bg);
@@ -31,7 +31,7 @@
   text-align: center;
   color: var(--text-color);
 
-  .LrTeaser-icon {
+  .PremiumTeaser-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -44,7 +44,7 @@
     font-size: 17px;
   }
 
-  h3.LrTeaser-heading {
+  h3.PremiumTeaser-heading {
     margin: 0 0 6px;
     font-size: 18px;
     font-weight: 700;
@@ -53,7 +53,7 @@
     overflow-wrap: anywhere;
   }
 
-  .LrTeaser-message {
+  .PremiumTeaser-message {
     max-width: 36em;
     margin: 0 auto 14px;
     color: var(--muted-color);
@@ -61,7 +61,7 @@
     overflow-wrap: anywhere;
   }
 
-  .LrTeaser-bullets {
+  .PremiumTeaser-bullets {
     display: inline-block;
     max-width: 100%;
     margin: 0 auto 16px;
@@ -88,7 +88,7 @@
     }
   }
 
-  .LrTeaser-actions {
+  .PremiumTeaser-actions {
     display: flex;
     flex-wrap: wrap;
     gap: 8px 12px;
@@ -99,7 +99,7 @@
 
 // The button keeps the theme's own primary-button colours (measured readable in
 // default, Bespoke and Warren, light and dark); only its size is ours.
-.LrTeaser .LrTeaser-button {
+.PremiumTeaser .PremiumTeaser-button {
   max-width: 100%;
   white-space: normal;
   text-decoration: none;
@@ -107,7 +107,7 @@
 
 // The text colour, not the link colour: a theme's primary colour on a dark
 // page measured 2.7:1. Underlined so it still reads as a link.
-html:not(#x-lt) .LrTeaser .LrTeaser-signUp {
+html:not(#x-tz) .PremiumTeaser .PremiumTeaser-signUp {
   color: var(--text-color);
   font-weight: 600;
   text-decoration: underline;
@@ -115,10 +115,10 @@ html:not(#x-lt) .LrTeaser .LrTeaser-signUp {
 }
 
 @media (max-width: 767px) {
-  .LrTeaser {
+  .PremiumTeaser {
     padding: 18px 16px 20px;
 
-    .LrTeaser-button {
+    .PremiumTeaser-button {
       width: 100%;
     }
   }

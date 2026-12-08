@@ -1,4 +1,4 @@
-# Link Robins Teaser
+# Teaser
 
 Premium discussions stay visible in lists and tag pages, but only members read
 them in full. Everyone else — guests included, and Google, which gets exactly
@@ -37,8 +37,8 @@ hand.
 ## Install
 
 ```sh
-composer require linkrobins/lr-teaser
-php flarum extension:enable linkrobins-lr-teaser
+composer require ernestdefoe/teaser
+php flarum extension:enable ernestdefoe-teaser
 ```
 
 Then open the extension's page in the admin:
@@ -104,3 +104,7 @@ The integration tests check, for a guest, a logged-in member, a premium
 member, a moderator and an admin, every way the hidden text could leave:
 API, page HTML and head tags, search, other extensions' fields,
 notifications, replies, and the query count (no N+1).
+
+## Credits
+
+Started by Karl of Link Robins, who handed it over to be finished and maintained here.

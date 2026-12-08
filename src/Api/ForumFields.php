@@ -1,11 +1,11 @@
 <?php
 
-namespace LinkRobins\Teaser\Api;
+namespace ErnestDefoe\Teaser\Api;
 
 use Flarum\Api\Schema;
 use Flarum\Settings\SettingsRepositoryInterface;
-use LinkRobins\Teaser\Formatter\TeaseContent;
-use LinkRobins\Teaser\Gate;
+use ErnestDefoe\Teaser\Formatter\TeaseContent;
+use ErnestDefoe\Teaser\Gate;
 
 /**
  * The box's copy travels on the forum payload (Karl's design), so opening a
@@ -24,7 +24,7 @@ class ForumFields
     public function __invoke(): array
     {
         return [
-            Schema\Arr::make('lrTeaser')
+            Schema\Arr::make('premiumTeaser')
                 ->visible(fn () => $this->gate->active())
                 ->get(fn () => $this->box()),
         ];
@@ -34,7 +34,7 @@ class ForumFields
     private function box(): array
     {
         $text = function (string $key): string {
-            $value = $this->settings->get('lr-teaser.'.$key);
+            $value = $this->settings->get('ernestdefoe-teaser.'.$key);
 
             return is_string($value) ? trim($value) : '';
         };
@@ -45,7 +45,7 @@ class ForumFields
             'heading' => $text('heading'),
             'message' => $text('message'),
             'bullets' => array_values(array_filter(array_map('trim', $bullets), fn ($line) => $line !== '')),
-            'lines' => TeaseContent::lines($this->settings->get('lr-teaser.lines')),
+            'lines' => TeaseContent::lines($this->settings->get('ernestdefoe-teaser.lines')),
             'guest' => $this->audience('guest', $text),
             'member' => $this->audience('member', $text),
         ];

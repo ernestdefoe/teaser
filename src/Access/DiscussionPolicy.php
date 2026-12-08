@@ -1,11 +1,11 @@
 <?php
 
-namespace LinkRobins\Teaser\Access;
+namespace ErnestDefoe\Teaser\Access;
 
 use Flarum\Discussion\Discussion;
 use Flarum\User\Access\AbstractPolicy;
 use Flarum\User\User;
-use LinkRobins\Teaser\Gate;
+use ErnestDefoe\Teaser\Gate;
 
 /**
  * Replies in a premium discussion take being premium (Karl's policy, now

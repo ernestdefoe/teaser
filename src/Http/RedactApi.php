@@ -1,12 +1,12 @@
 <?php
 
-namespace LinkRobins\Teaser\Http;
+namespace ErnestDefoe\Teaser\Http;
 
 use Flarum\Http\RequestUtil;
 use Flarum\User\User;
 use Illuminate\Database\ConnectionInterface;
 use Laminas\Diactoros\StreamFactory;
-use LinkRobins\Teaser\Gate;
+use ErnestDefoe\Teaser\Gate;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;

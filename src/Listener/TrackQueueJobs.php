@@ -1,13 +1,13 @@
 <?php
 
-namespace LinkRobins\Teaser\Listener;
+namespace ErnestDefoe\Teaser\Listener;
 
 use Flarum\Notification\Job\SendEmailNotificationJob;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Queue\Events\JobExceptionOccurred;
 use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
-use LinkRobins\Teaser\Gate;
+use ErnestDefoe\Teaser\Gate;
 
 /**
  * A queue worker lives for many jobs: the gate starts each one fresh (the

@@ -1,6 +1,6 @@
 const config = require('flarum-webpack-config');
 
-const NS = 'linkrobins-lr-teaser';
+const NS = 'ernestdefoe-teaser';
 
 /*
  * Lazy chunks need ids no other extension can have: webpack's default 3-digit ids can collide with

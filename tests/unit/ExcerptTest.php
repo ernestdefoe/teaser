@@ -1,8 +1,8 @@
 <?php
 
-namespace LinkRobins\Teaser\Tests\Unit;
+namespace ErnestDefoe\Teaser\Tests\Unit;
 
-use LinkRobins\Teaser\Excerpt;
+use ErnestDefoe\Teaser\Excerpt;
 use PHPUnit\Framework\TestCase;
 
 /**

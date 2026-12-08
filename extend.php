@@ -15,18 +15,18 @@ use Flarum\Api\Resource\PostResource;
 use Flarum\Discussion\Discussion;
 use Flarum\Extend;
 use Flarum\Post\Post;
-use LinkRobins\Teaser\Access\DiscussionPolicy;
-use LinkRobins\Teaser\Access\ScopePostVisibility;
-use LinkRobins\Teaser\Api\DiscussionFields;
-use LinkRobins\Teaser\Api\ForumFields;
-use LinkRobins\Teaser\Formatter\TeaseContent;
-use LinkRobins\Teaser\Gate;
-use LinkRobins\Teaser\Http\RedactApi;
-use LinkRobins\Teaser\Http\ScrubDocument;
-use LinkRobins\Teaser\Integration\RealtimeProvider;
-use LinkRobins\Teaser\Listener\TrackQueueJobs;
-use LinkRobins\Teaser\Listener\WithholdNotifications;
-use LinkRobins\Teaser\Provider;
+use ErnestDefoe\Teaser\Access\DiscussionPolicy;
+use ErnestDefoe\Teaser\Access\ScopePostVisibility;
+use ErnestDefoe\Teaser\Api\DiscussionFields;
+use ErnestDefoe\Teaser\Api\ForumFields;
+use ErnestDefoe\Teaser\Formatter\TeaseContent;
+use ErnestDefoe\Teaser\Gate;
+use ErnestDefoe\Teaser\Http\RedactApi;
+use ErnestDefoe\Teaser\Http\ScrubDocument;
+use ErnestDefoe\Teaser\Integration\RealtimeProvider;
+use ErnestDefoe\Teaser\Listener\TrackQueueJobs;
+use ErnestDefoe\Teaser\Listener\WithholdNotifications;
+use ErnestDefoe\Teaser\Provider;
 
 // A page of discussions or posts: their tags in one query, before serialising.
 $prime = fn (string $key) => fn (Endpoint\Index $endpoint) => $endpoint->beforeSerialization(
@@ -55,24 +55,24 @@ return [
 
     // Defaults live here, not in a migration, so a reset never leaves a blank box.
     (new Extend\Settings())
-        ->default('lr-teaser.premium_tags', '[]')
-        ->default('lr-teaser.premium_group', '')
-        ->default('lr-teaser.lines', 3)
-        ->default('lr-teaser.heading', 'This discussion is for premium members')
-        ->default('lr-teaser.message', 'You are reading the opening lines. Premium members can read the whole discussion and join in.')
-        ->default('lr-teaser.bullets', '')
-        ->default('lr-teaser.guest_heading', '')
-        ->default('lr-teaser.guest_message', '')
-        ->default('lr-teaser.guest_button_text', 'Log in')
-        ->default('lr-teaser.guest_button_url', '')
-        ->default('lr-teaser.guest_button2_text', '')
-        ->default('lr-teaser.guest_button2_url', '')
-        ->default('lr-teaser.member_heading', '')
-        ->default('lr-teaser.member_message', '')
-        ->default('lr-teaser.member_button_text', 'Become a premium member')
-        ->default('lr-teaser.member_button_url', '')
-        ->default('lr-teaser.member_button2_text', '')
-        ->default('lr-teaser.member_button2_url', ''),
+        ->default('ernestdefoe-teaser.premium_tags', '[]')
+        ->default('ernestdefoe-teaser.premium_group', '')
+        ->default('ernestdefoe-teaser.lines', 3)
+        ->default('ernestdefoe-teaser.heading', 'This discussion is for premium members')
+        ->default('ernestdefoe-teaser.message', 'You are reading the opening lines. Premium members can read the whole discussion and join in.')
+        ->default('ernestdefoe-teaser.bullets', '')
+        ->default('ernestdefoe-teaser.guest_heading', '')
+        ->default('ernestdefoe-teaser.guest_message', '')
+        ->default('ernestdefoe-teaser.guest_button_text', 'Log in')
+        ->default('ernestdefoe-teaser.guest_button_url', '')
+        ->default('ernestdefoe-teaser.guest_button2_text', '')
+        ->default('ernestdefoe-teaser.guest_button2_url', '')
+        ->default('ernestdefoe-teaser.member_heading', '')
+        ->default('ernestdefoe-teaser.member_message', '')
+        ->default('ernestdefoe-teaser.member_button_text', 'Become a premium member')
+        ->default('ernestdefoe-teaser.member_button_url', '')
+        ->default('ernestdefoe-teaser.member_button2_text', '')
+        ->default('ernestdefoe-teaser.member_button2_url', ''),
 
     // Premium is a tag, so without flarum/tags there is nothing to gate.
     (new Extend\Conditional())->whenExtensionEnabled('flarum-tags', fn () => [

@@ -1,6 +1,6 @@
 <?php
 
-namespace LinkRobins\Teaser\Tests\integration\api;
+namespace ErnestDefoe\Teaser\Tests\integration\api;
 
 use Flarum\Discussion\Discussion;
 use Flarum\User\Access\AbstractPolicy;
