@@ -8,6 +8,8 @@ editable box, and no replies.
 No payment provider is involved. A member is someone in a group you assign by
 hand.
 
+![A guest sees the opening lines fade into the box](screenshots/guest.png)
+
 ## What it does
 
 - **Premium tags.** Discussions carrying any tag you select in the admin are
@@ -25,9 +27,17 @@ hand.
   "Purchase now" and "Browse all benefits". Guests and logged-in non-members
   each get their own buttons and an optional heading and message of their own.
   All of it is edited on the extension's admin page.
+
+  ![A logged-in member who isn't premium, in dark mode](screenshots/member-dark.png)
 - **Same for everyone.** There is no crawler branch, no user-agent check and no
   hidden field a crawler sees. Guests and search engines receive identical
   responses.
+
+![Premium discussions stay in every list](screenshots/list.png)
+
+<img src="screenshots/phone.png" width="300" alt="A guest on a phone"> <img src="screenshots/phone-member.png" width="300" alt="A member on a phone">
+
+![The settings](screenshots/admin.png)
 
 ## Requirements
 
