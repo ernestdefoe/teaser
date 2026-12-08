@@ -54,7 +54,6 @@ export default [
         type: 'select',
         setting: 'ernestdefoe-teaser.lines',
         options: { 2: t('lines_2'), 3: t('lines_3'), 4: t('lines_4'), 5: t('lines_5') },
-        default: '3',
         label: t('lines_label'),
         help: t('lines_help'),
       }),
