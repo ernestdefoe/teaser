@@ -74,4 +74,31 @@ class ExcerptTest extends TestCase
         $this->assertStringNotContainsString('<img', $out);
         $this->assertStringContainsString('link', $out);
     }
+
+    public function testXmlKeepsAllowedTagsAndDropsTheRest(): void
+    {
+        $xml = '<r><H2><s>## </s>Title</H2>'."\n\n".'<p>Hi <URL url="https://e.com"><s>[</s>link<e>](https://e.com)</e></URL>.<br/>'."\n".'Next <ISPOILER><s>||</s>hidden<e>||</e></ISPOILER> <IMG src="x.png"></IMG>end</p></r>';
+        $out = (string) Excerpt::xml($xml, 360);
+
+        $this->assertStringContainsString('<H2>', $out);
+        $this->assertStringContainsString('<URL url="https://e.com">', $out);
+        $this->assertStringContainsString('<br/>', $out);
+        $this->assertStringNotContainsString('hidden', $out);
+        $this->assertStringNotContainsString('x.png', $out);
+    }
+
+    public function testXmlCutRemovesEverythingAfterIt(): void
+    {
+        $xml = '<r><p>'.str_repeat('alpha beta ', 50).'</p><p>TAIL</p></r>';
+        $out = (string) Excerpt::xml($xml, 120);
+
+        $this->assertStringNotContainsString('TAIL', $out);
+        $this->assertStringContainsString('…</p>', $out);
+        $this->assertLessThanOrEqual(121, mb_strlen(strip_tags($out)));
+    }
+
+    public function testXmlThatCannotBeReadFallsBack(): void
+    {
+        $this->assertNull(Excerpt::xml('<r><p>broken', 120));
+    }
 }

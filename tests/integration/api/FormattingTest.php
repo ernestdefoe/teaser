@@ -63,6 +63,50 @@ class FormattingTest extends TeaserTestCase
         $this->assertStringNotContainsString('"premium"', $text);
     }
 
+    #[Test]
+    public function headings_paragraphs_line_breaks_and_links_keep_their_formatting(): void
+    {
+        // Akshay (Rich Text editor): the opening lines read as one run-on line.
+        $this->setFirstPost("## The plan\n\nFirst line\nsecond line with [a link](https://example.com/list).\n\nA new paragraph.");
+
+        $html = $this->json($this->api('GET', '/posts/1', null))['data']['attributes']['contentHtml'];
+
+        $this->assertMatchesRegularExpression('~<h2>The plan</h2>~', $html);
+        $this->assertMatchesRegularExpression('~First line<br\s*/?>\s*second line~', $html);
+        $this->assertStringContainsString('<a href="https://example.com/list"', $html);
+        $this->assertSame(2, substr_count($html, '<p>'));
+        $this->assertStringNotContainsString('##', $html);
+    }
+
+    #[Test]
+    public function images_are_left_out_of_formatted_lines(): void
+    {
+        $this->setFirstPost("Before ![a chart](https://example.com/c.png) after.\n\n![only a picture](https://example.com/d.png)\n\nThe end.");
+
+        $html = $this->json($this->api('GET', '/posts/1', null))['data']['attributes']['contentHtml'];
+
+        $this->assertStringNotContainsString('c.png', $html);
+        $this->assertStringNotContainsString('<img', $html);
+        $this->assertStringContainsString('Before', $html);
+        // The paragraph that held only a picture leaves no empty gap.
+        $this->assertSame(2, substr_count($html, '<p>'));
+        $this->assertStringContainsString('The end', $html);
+    }
+
+    #[Test]
+    public function a_long_formatted_post_is_cut_with_nothing_after_the_cut(): void
+    {
+        $this->setFirstPost("## Heading\n\n".str_repeat('opening words here ', 40)."\n\nSECRET-TAIL paragraph.");
+
+        $html = $this->json($this->api('GET', '/posts/1', null))['data']['attributes']['contentHtml'];
+        $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5);
+
+        $this->assertStringContainsString('<h2>Heading</h2>', $html);
+        $this->assertStringEndsWith('…', trim($text));
+        $this->assertStringNotContainsString('SECRET-TAIL', $html);
+        $this->assertLessThanOrEqual(361, mb_strlen(preg_replace('/\s+/u', ' ', trim($text))));
+    }
+
     private function setFirstPost(string $source): void
     {
         $this->app();

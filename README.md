@@ -86,12 +86,19 @@ No, by design and by test. Everything is withheld on the server:
 
 Google gets exactly what a guest gets: there is no crawler path.
 
-## Markdown and formatting in the teaser
+## Formatting in the teaser
 
-The teaser is plain text: tags are stripped and entities decoded before the
-cut, so a truncated `<a>` or `<strong>` can never break the page. Links, bold
-and images are therefore not part of the teaser. That is deliberate — the
-teaser is a taste, not a copy of the post.
+The opening lines keep the post's formatting: headings, paragraphs, line
+breaks, lists, quotes, links, bold and italics, mentions and emoji, rendered by
+the forum the same way as the post itself. The cut is made in the post's
+TextFormatter XML, so every element the cut lands in is closed properly, and
+nothing after the cut is sent. Pictures, spoilers, embeds and any tag Teaser
+doesn't know are left out whole, so another extension's hidden content never
+shows in a teaser.
+
+In the browser, the cut lands on the chosen number of lines as the reader's
+theme and screen lay them out (a heading's line counts as one line), and only
+the last one fades.
 
 ## Development
 

@@ -12,8 +12,8 @@ use Psr\Http\Message\ServerRequestInterface;
 
 /**
  * A post in a premium discussion, rendered for a restricted reader: the
- * first post becomes its opening lines as plain text, a reply becomes
- * nothing.
+ * first post becomes its opening lines, formatting kept (Excerpt::xml), a
+ * reply becomes nothing.
  *
  * This replaces Karl's PostResource `contentHtml` override. Hooking the
  * formatter instead covers every path that renders a post, not only the API
@@ -56,6 +56,11 @@ class TeaseContent
 
         if (! is_numeric($context->number) || (int) $context->number !== 1 || ! $renderer instanceof \s9e\TextFormatter\Renderer) {
             return '<t></t>';
+        }
+
+        $opening = Excerpt::xml($xml, $this->length());
+        if ($opening !== null) {
+            return $opening;
         }
 
         $text = Excerpt::text($renderer->render($xml), $this->length());

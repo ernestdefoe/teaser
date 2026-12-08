@@ -7,6 +7,7 @@ import type Discussion from 'flarum/common/models/Discussion';
 import type ItemList from 'flarum/common/utils/ItemList';
 import type Mithril from 'mithril';
 import TeaserBox from './components/TeaserBox';
+import { watchLines } from './clamp';
 
 const teased = (discussion?: Discussion | false | null): boolean => !!discussion && !!discussion.attribute('premiumTeaser');
 
@@ -16,11 +17,47 @@ const teased = (discussion?: Discussion | false | null): boolean => !!discussion
  * fades the lines into the box and takes away the ways to try replying.
  */
 export default function teaser() {
+  const lines = (): number => app.forum.attribute<{ lines?: number }>('premiumTeaser')?.lines || 3;
+
   extend(CommentPost.prototype, 'classes', function (this: CommentPost, classes: string[]) {
     const post = this.attrs.post;
     if (post.number() === 1 && teased(post.discussion())) {
-      classes.push('PremiumTeaserPost', `PremiumTeaserPost--${app.forum.attribute<{ lines?: number }>('premiumTeaser')?.lines || 3}`);
+      classes.push('PremiumTeaserPost', `PremiumTeaserPost--${lines()}`);
     }
+  });
+
+  // The opening lines go in one wrapper inside the post body, so the cut and
+  // the fade apply to them alone: not to the body's padding or background (a
+  // theme's card), nor to what other extensions add at the top of the body.
+  extend(CommentPost.prototype, 'content', function (this: CommentPost, content: Mithril.Children[]) {
+    const post = this.attrs.post;
+    if (post.number() !== 1 || !teased(post.discussion())) return;
+    for (const child of content as Mithril.Vnode<any>[]) {
+      if (child && typeof child.attrs?.contentHtml === 'string') {
+        child.attrs.contentHtml = `<div class="PremiumTeaser-excerpt">${child.attrs.contentHtml}</div>`;
+      }
+    }
+  });
+
+  // Measured once it's on the page and again when its width changes; the
+  // content of a teased post only changes if the post is edited.
+  const watch = (post: CommentPost & { teaserHtml?: string; teaserStop?: () => void }) => {
+    const html = post.attrs.post.contentHtml() || '';
+    if (post.teaserHtml === html) return;
+    post.teaserStop?.();
+    post.teaserStop = undefined;
+    post.teaserHtml = html;
+    const el = post.element?.querySelector<HTMLElement>('.PremiumTeaser-excerpt');
+    if (el) post.teaserStop = watchLines(el, lines());
+  };
+  extend(CommentPost.prototype, 'oncreate', function (this: CommentPost) {
+    watch(this);
+  });
+  extend(CommentPost.prototype, 'onupdate', function (this: CommentPost) {
+    watch(this);
+  });
+  extend(CommentPost.prototype, 'onremove', function (this: CommentPost & { teaserStop?: () => void }) {
+    this.teaserStop?.();
   });
 
   // The box sits under the first post, inside it, like Kiosk's: it shows
