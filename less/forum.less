@@ -8,7 +8,9 @@
 // post body, so a theme that pads the body into a card (Bespoke) keeps every
 // line. 1lh is the paragraph's own line height (Warren's differs from core's
 // 1.7); browsers without lh use the 1.7em line before it. Only the last line fades.
-.PremiumTeaserPost .Post-body > p:first-child {
+// first-of-type, not first-child: other extensions put elements at the top of
+// the body (Favorite Team adds two spans), and the excerpt is one paragraph.
+.PremiumTeaserPost .Post-body > p:first-of-type {
   max-height: calc(var(--teaser-lines, 3) * 1.7em);
   max-height: calc(var(--teaser-lines, 3) * 1lh);
   margin-bottom: 0;
