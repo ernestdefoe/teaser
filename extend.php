@@ -11,32 +11,21 @@ use ErnestDefoe\Teaser\Access\DiscussionPolicy;
 use ErnestDefoe\Teaser\Access\ScopePostVisibility;
 use ErnestDefoe\Teaser\Api\DiscussionFields;
 use ErnestDefoe\Teaser\Api\ForumFields;
+use ErnestDefoe\Teaser\Api\PrimeDiscussionTags;
+use ErnestDefoe\Teaser\Api\PrimePostTags;
 use ErnestDefoe\Teaser\Formatter\TeaseContent;
-use ErnestDefoe\Teaser\Gate;
 use ErnestDefoe\Teaser\Http\RedactApi;
 use ErnestDefoe\Teaser\Http\ScrubDocument;
 use ErnestDefoe\Teaser\Integration\RealtimeProvider;
 use ErnestDefoe\Teaser\Listener\TrackQueueJobs;
 use ErnestDefoe\Teaser\Listener\WithholdNotifications;
 use ErnestDefoe\Teaser\Provider;
-use Flarum\Api\Context;
-use Flarum\Api\Endpoint;
 use Flarum\Api\Resource\DiscussionResource;
 use Flarum\Api\Resource\ForumResource;
 use Flarum\Api\Resource\PostResource;
 use Flarum\Discussion\Discussion;
 use Flarum\Extend;
 use Flarum\Post\Post;
-
-// A page of discussions or posts: their tags in one query, before serialising.
-$prime = fn (string $key) => fn (Endpoint\Index $endpoint) => $endpoint->beforeSerialization(
-    function (Context $context, array $results) use ($key): array {
-        $models = $results['models'] ?? [];
-        resolve(Gate::class)->prime(is_iterable($models) ? $models : [], $key);
-
-        return $results;
-    }
-);
 
 return [
     (new Extend\Frontend('forum'))
@@ -85,9 +74,9 @@ return [
 
         (new Extend\ApiResource(DiscussionResource::class))
             ->fields(DiscussionFields::class)
-            ->endpoint('index', $prime('id')),
+            ->endpoint('index', PrimeDiscussionTags::class),
         (new Extend\ApiResource(PostResource::class))
-            ->endpoint('index', $prime('discussion_id')),
+            ->endpoint('index', PrimePostTags::class),
         (new Extend\ApiResource(ForumResource::class))
             ->fields(ForumFields::class),
     ]),
